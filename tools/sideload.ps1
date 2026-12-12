@@ -33,6 +33,8 @@
 .EXAMPLE
     .\tools\sideload.ps1 -Show
     .\tools\sideload.ps1 -Path "$env:LOCALAPPDATA\Adobe Illustrator Plug-ins\30"
+    .\tools\sideload.ps1 -Path "$env:LOCALAPPDATA\Adobe Illustrator Plug-ins\31"
+    .\tools\sideload.ps1 -Show -Generation 31
     .\tools\sideload.ps1 -Restore
 #>
 [CmdletBinding(DefaultParameterSetName = 'Show')]
@@ -50,12 +52,21 @@ param(
     # the parsing against a copy.
     [string] $PrefsPath,
 
-    # The settings generation, which is the major version. 30 is Illustrator
-    # 2026.
-    [int] $Generation = 30
+    # The settings generation, which is the major version: 30 is Illustrator
+    # 2026, 31 is Illustrator 2027. Left out, it is read from -Path when that
+    # folder is named after a generation (...\Adobe Illustrator Plug-ins\31),
+    # and is 30 otherwise.
+    [int] $Generation = 0
 )
 
 $ErrorActionPreference = 'Stop'
+
+if (-not $Generation) {
+    $Generation = 30
+    if ($Path -and ((Split-Path -Leaf $Path.TrimEnd('\', '/')) -match '^(2[2-9]|[3-9][0-9])$')) {
+        $Generation = [int]$Matches[1]
+    }
+}
 
 if (-not $PrefsPath) {
     $roaming = [Environment]::GetFolderPath('ApplicationData')

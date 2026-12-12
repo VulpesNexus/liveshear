@@ -11,12 +11,17 @@
 
 .EXAMPLE
     .\install.ps1
+    .\install.ps1 -Year 2027
     .\install.ps1 -Uninstall
 #>
 [CmdletBinding()]
 param(
     [string] $Configuration = 'Release',
     [string] $PluginFolder,
+    # Which Illustrator, when -PluginFolder is not given. The same build loads
+    # in both.
+    [ValidateSet(2026, 2027)]
+    [int] $Year = 2026,
     [switch] $Uninstall,
     [switch] $Elevated,
     [int] $WaitMinutes = 15
@@ -36,9 +41,10 @@ $source = Join-Path $repo "build\$Configuration\LiveShear.aip"
 # file that is not there would prompt for an administrator's password and then
 # do nothing -- and the probes that take the plugin out and put it back would
 # need a person for every run.
-$defaultFolder = 'C:\Program Files\Adobe\Adobe Illustrator 2026\Plug-ins'
+$defaultFolder = "C:\Program Files\Adobe\Adobe Illustrator $Year\Plug-ins"
 if (-not $PluginFolder) {
-    $additional = Get-AiAdditionalPluginFolder
+    # The settings generation is the major version: 30 for 2026, 31 for 2027.
+    $additional = Get-AiAdditionalPluginFolder -Generation ($Year - 1996)
     if ($additional -and (Test-Path (Join-Path $additional 'LiveShear.aip'))) {
         $PluginFolder = $additional
         Write-Output ("Using Illustrator's Additional Plug-ins Folder, where the plugin already is: {0}" -f $PluginFolder)

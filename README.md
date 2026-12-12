@@ -18,11 +18,11 @@ This adds it. The artwork underneath is never touched — text stays live text, 
 2. Download *LiveShear-0.1.3.zip* from the [latest release](../../releases/latest) and put *LiveShear.aip* in the plugin folder for your Illustrator, creating that folder if it is not there: `%LOCALAPPDATA%\Adobe Illustrator Plug-ins\30` for Illustrator 2026, `%LOCALAPPDATA%\Adobe Illustrator Plug-ins\31` for Illustrator 2027. The number is Illustrator's version number, and the same file serves both; with both installed, put a copy in each folder.
 3. Start Illustrator, open *Edit > Preferences > Plug-ins & Scratch Disks*, tick **Additional Plug-ins Folder**, choose that folder, and restart. Each Illustrator version keeps its own preference, so set it once in each.
 
-No administrator rights are needed for any of it, and `.\tools\sideload.ps1 -Path <folder>` sets the same preference from a script (add `-Generation 31` for Illustrator 2027).
+No administrator rights are needed for any of it, and `.\tools\sideload.ps1 -Path <folder>` sets the same preference from a script, for the Illustrator the folder is named after.
 
 **Share that folder with your other Illustrator plugins.** Illustrator has one Additional Plug-ins Folder, not a list, so pointing it at a folder holding this plugin alone stops every other plugin you installed that way from loading.
 
-`.\tools\install.ps1` installs into Illustrator 2026's own *Plug-ins* folder under *Program Files* instead (`-PluginFolder` names another one), asking for the administrator rights that folder needs. Use one or the other, [never both](KNOWN_LIMITATIONS.md#two-copies-installed-at-once-give-two-shear-commands). To uninstall, delete the *.aip*, or run `.\tools\install.ps1 -Uninstall`; nothing else is installed, and no services, registry entries, or startup items are involved.
+`.\tools\install.ps1` installs into Illustrator 2026's own *Plug-ins* folder under *Program Files* instead (`-Year 2027` for Illustrator 2027), asking for the administrator rights that folder needs. Use one or the other, [never both](KNOWN_LIMITATIONS.md#two-copies-installed-at-once-give-two-shear-commands). To uninstall, delete the *.aip*, or run `.\tools\install.ps1 -Uninstall`; nothing else is installed, and no services, registry entries, or startup items are involved.
 
 ## Use
 
