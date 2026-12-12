@@ -15,14 +15,14 @@ This adds it. The artwork underneath is never touched — text stays live text, 
 **Do not double-click *LiveShear.aip*.** It is a plugin, not a document; double-clicking it makes Illustrator try to *open* it as artwork and answer that the file format is unknown. Nothing is wrong with the file when that happens.
 
 1. Quit Illustrator. It reads its plugin folders only at startup, and holds the *.aip* open while it runs.
-2. Download *LiveShear-0.1.3.zip* from the [latest release](../../releases/latest) and put *LiveShear.aip* in `%LOCALAPPDATA%\Adobe Illustrator Plug-ins\30`, creating that folder if it is not there. The *30* is Illustrator 2026's version number, and next year's Illustrator gets its own folder beside it.
-3. Start Illustrator, open *Edit > Preferences > Plug-ins & Scratch Disks*, tick **Additional Plug-ins Folder**, choose that folder, and restart.
+2. Download *LiveShear-0.1.3.zip* from the [latest release](../../releases/latest) and put *LiveShear.aip* in the plugin folder for your Illustrator, creating that folder if it is not there: `%LOCALAPPDATA%\Adobe Illustrator Plug-ins\30` for Illustrator 2026, `%LOCALAPPDATA%\Adobe Illustrator Plug-ins\31` for Illustrator 2027. The number is Illustrator's version number, and the same file serves both; with both installed, put a copy in each folder.
+3. Start Illustrator, open *Edit > Preferences > Plug-ins & Scratch Disks*, tick **Additional Plug-ins Folder**, choose that folder, and restart. Each Illustrator version keeps its own preference, so set it once in each.
 
-No administrator rights are needed for any of it, and `.\tools\sideload.ps1 -Path <folder>` sets the same preference from a script.
+No administrator rights are needed for any of it, and `.\tools\sideload.ps1 -Path <folder>` sets the same preference from a script (add `-Generation 31` for Illustrator 2027).
 
 **Share that folder with your other Illustrator plugins.** Illustrator has one Additional Plug-ins Folder, not a list, so pointing it at a folder holding this plugin alone stops every other plugin you installed that way from loading.
 
-`.\tools\install.ps1` installs into Illustrator's own *Plug-ins* folder under *Program Files* instead, asking for the administrator rights that folder needs. Use one or the other, [never both](KNOWN_LIMITATIONS.md#two-copies-installed-at-once-give-two-shear-commands). To uninstall, delete the *.aip*, or run `.\tools\install.ps1 -Uninstall`; nothing else is installed, and no services, registry entries, or startup items are involved.
+`.\tools\install.ps1` installs into Illustrator 2026's own *Plug-ins* folder under *Program Files* instead (`-PluginFolder` names another one), asking for the administrator rights that folder needs. Use one or the other, [never both](KNOWN_LIMITATIONS.md#two-copies-installed-at-once-give-two-shear-commands). To uninstall, delete the *.aip*, or run `.\tools\install.ps1 -Uninstall`; nothing else is installed, and no services, registry entries, or startup items are involved.
 
 ## Use
 
@@ -42,7 +42,7 @@ The artwork is sheared about the center of its **geometric** bounds, which is th
 
 ## Requirements
 
-**Illustrator 2026**, 64-bit, on Windows. Everything claimed here was measured against Illustrator 30.7.0 on Windows 11 build 10.0.26200 — that one configuration. Windows 10 is expected to work and has not been run.
+**Illustrator 2026 or 2027**, 64-bit, on Windows. Everything claimed here was measured against Illustrator 30.7.0 on Windows 11 build 10.0.26200 — that one configuration. The same build loads in Illustrator 2027 (31.0.1), where a hand test on 2026-12-12 found it behaving as expected; the measurements were not repeated there. It does not load in Illustrator 2025. Windows 10 is expected to work and has not been run.
 
 Given its own folder and its own preference under Illustrator 2025, this build did not load, so assume each Illustrator generation needs a build made for it. No Visual C++ redistributable is needed: the three runtime files the plugin uses are the ones *Illustrator.exe* names itself.
 
