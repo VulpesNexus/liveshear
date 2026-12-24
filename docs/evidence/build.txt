@@ -1,32 +1,32 @@
 Live Shear -- the built artifact
-Run at 2026-09-17 21:49:17
+Run at 2026-12-24 19:41:33
 Windows 10.0.26200.0
 
 Toolchain: MSVC 14.44.35207
 SDK:       Adobe Illustrator 2026 SDK
-Commit:    404e16a86740249f607cc7dc2cbcdddb3b772a1f
+Commit:    6d89879c29d7ece32c94004982009931bdac1bc1
 
 [PASS] Release builds with no warnings and no errors
        0 warnings, 0 errors
 [PASS] Debug builds with no warnings and no errors
        0 warnings, 0 errors
 [PASS] the Release build produced a plugin
-       build\Release\LiveShear.aip
+       build\2026\Release\LiveShear.aip
 
-File version:   0.1.3
+File version:   0.1.4
 Company:        VulpesNexus
 Product:        Shear for Illustrator
 Description:    Non-destructive Shear effect for Adobe Illustrator
 Copyright:      Copyright (C) 2026 Vixen420. GPL-3.0-or-later, with an Adobe Illustrator SDK linking exception.
-Size:           209 408 bytes
-SHA-256:        951317E4C0D391FF305A6EA72B03A5C7825F48F605CD0B45F354F2A7547A5BB5
+Size:           210 432 bytes
+SHA-256:        F3E96CD5A7A235C8B11FF4D5B038E8378744EDC0F63220BB58C109FD66F56752
 
 [PASS] the binary does not claim Adobe as its publisher
        CompanyName is VulpesNexus
 [PASS] the binary names its own product
        ProductName is Shear for Illustrator
 [PASS] the binary carries a version
-       FileVersion is 0.1.3
+       FileVersion is 0.1.4
 [PASS] Release links the retail C runtime, not the debug one
        links MSVCP140.dll, VCRUNTIME140.dll
 [PASS] no path from the build machine is embedded
@@ -39,16 +39,14 @@ SHA-256:        951317E4C0D391FF305A6EA72B03A5C7825F48F605CD0B45F354F2A7547A5BB5
        the PIPL resource is in the binary
 [PASS] the effect name that documents store is unchanged
        VulpesNexus Shear
-[PASS] the menu entry reads as a plain Adobe command
-       Effect > Shear...
 [PASS] the effect claims no submenu of its own
        no effect category is compiled in
 [PASS] no debug trace is on by default
        tracing is behind the LIVESHEAR_LOG environment variable
 [PASS] the source this was built from is identified
-       commit 404e16a86740249f607cc7dc2cbcdddb3b772a1f
+       commit 6d89879c29d7ece32c94004982009931bdac1bc1
 [PASS] the working tree was clean when it was built
-       0 uncommitted change(s)
+       0 uncommitted changes
 
 Depends on: COMCTL32.dll, USER32.dll, GDI32.dll, KERNEL32.dll, SHELL32.dll, MSVCP140.dll, SHLWAPI.dll, VCRUNTIME140.dll, VCRUNTIME140_1.dll, api-ms-win-crt-runtime-l1-1-0.dll, api-ms-win-crt-string-l1-1-0.dll, api-ms-win-crt-convert-l1-1-0.dll, api-ms-win-crt-heap-l1-1-0.dll, api-ms-win-crt-math-l1-1-0.dll, api-ms-win-crt-locale-l1-1-0.dll, api-ms-win-crt-stdio-l1-1-0.dll, api-ms-win-crt-filesystem-l1-1-0.dll, api-ms-win-crt-environment-l1-1-0.dll, api-ms-win-crt-time-l1-1-0.dll
 [PASS] nothing is linked but Windows and the C runtime
@@ -56,4 +54,4 @@ Depends on: COMCTL32.dll, USER32.dll, GDI32.dll, KERNEL32.dll, SHELL32.dll, MSVC
 [PASS] the C runtime it needs is one Illustrator already needs
        Illustrator.exe names the same MSVCP140.dll, VCRUNTIME140.dll, VCRUNTIME140_1.dll, so no redistributable has to be installed for the plugin
 
-19 passed, 0 failed
+18 passed, 0 failed
