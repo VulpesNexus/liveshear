@@ -54,7 +54,7 @@ It does not load in Illustrator 2025. Given its own folder and its own preferenc
 
 ## Limits
 
-Windows only; the shear angle stops at ±89°; the reference point is always the center; brushed artwork and stroked text cannot match the destructive command, and no live effect can; display scaling above 100% and GPU preview are untested because no machine here could run them.
+Windows only; the shear angle stops at ±89°; the reference point is always the center; brushed artwork and stroked text cannot match the destructive command, and no live effect can; display scaling above 100% was tested outside Illustrator only, and GPU preview not at all, because no machine here could show either in Illustrator.
 
 [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md) has the full list, with what each one is and whether there is a way around it. [docs/SUPPORT_MATRIX.md](docs/SUPPORT_MATRIX.md) says which kinds of artwork are verified, which cannot match the native command, and which are untested.
 
