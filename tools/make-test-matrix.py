@@ -8,6 +8,7 @@ twenty-four were is.
 Each row is probe, group, case, expected, observed, status.
 """
 
+import re
 import sys
 from collections import Counter
 from pathlib import Path
@@ -69,7 +70,11 @@ def prettify(text):
     codepage, and a stray byte there is a mangled file. The Markdown generated
     from those strings is prose, though, and prose here uses the real
     characters. So the conversion happens on the way out.
+
+    An arrow before a capital leads from one button to the next. It is written
+    in words, because an arrow between two names reads as a menu path.
     """
+    text = re.sub(r' -> (?=[A-Z])', ', then ', text)
     return (text.replace(' -- ', ' — ')
                 .replace('->', '→')
                 .replace('...', '…'))
