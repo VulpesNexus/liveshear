@@ -8,6 +8,7 @@ twenty-four were is.
 Each row is probe, group, case, expected, observed, status.
 """
 
+import os
 import re
 import sys
 from collections import Counter
@@ -82,6 +83,8 @@ def prettify(text):
 
 def main(evidence_dir, out_path):
     evidence = Path(evidence_dir)
+    # The 2027 edition has its results in a folder of their own, evidence/2027.
+    link = Path(os.path.relpath(evidence, Path(out_path).parent)).as_posix()
     sections = []
     totals = Counter()
     missing = []
@@ -107,7 +110,7 @@ def main(evidence_dir, out_path):
                 escape(row.get("observed", "")),
                 mark))
         lines.append("")
-        lines.append(f"Source: [docs/evidence/{filename}](evidence/{filename})")
+        lines.append(f"Source: [docs/{link}/{filename}]({link}/{filename})")
         lines.append("")
         sections.append("\n".join(lines))
 

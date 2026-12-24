@@ -41,9 +41,9 @@ $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'ai.ps1')
 
 $repo = Split-Path -Parent $PSScriptRoot
-if (-not $OutPath) { $OutPath = Join-Path $repo 'docs\evidence\theme.txt' }
+if (-not $OutPath) { $OutPath = Join-Path (Get-EvidenceFolder) 'theme.txt' }
 $null = New-Item -ItemType Directory -Force -Path (Split-Path -Parent $OutPath)
-$shotDir = Join-Path $repo 'docs\evidence'
+$shotDir = Get-EvidenceFolder
 
 $log = New-Object Collections.Generic.List[string]
 function Note([string] $line) { $log.Add($line); Write-Output $line }

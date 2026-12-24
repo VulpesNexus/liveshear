@@ -79,6 +79,10 @@ Check 'and the driven one is not started beside it' ($said -like 'Another Illust
 $script:running = @(New-FakeAi 2026)
 Check 'with only the driven version open, nothing is refused' ((Get-Refusal { Assert-NoOtherAi }) -eq 'nothing was refused') 'refused'
 
+# ---- where an edition's results go --------------------------------------
+$folders = @(2026, 2027 | ForEach-Object { Get-EvidenceFolder $_ })
+Check 'each edition has an evidence folder of its own' ($folders[0] -like '*\docs\evidence' -and $folders[1] -like '*\docs\evidence\2027') ($folders -join ', ')
+
 # ---- which SDK an edition is built against ------------------------------
 $sdk = Join-Path ([IO.Path]::GetTempPath()) ('liveshear-sdk-' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
 $null = New-Item -ItemType Directory -Force -Path (Join-Path $sdk 'illustratorapi\illustrator')

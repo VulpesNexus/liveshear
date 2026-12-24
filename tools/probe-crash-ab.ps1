@@ -43,8 +43,8 @@ Assert-NoOtherAi
 
 $repo = Split-Path -Parent $PSScriptRoot
 $install = Join-Path $PSScriptRoot 'install.ps1'
-if (-not $LogPath) { $LogPath = Join-Path $repo 'docs\evidence\crash-ab.txt' }
-if (-not $ArmAPath) { $ArmAPath = Join-Path $repo 'docs\evidence\crash-arm-a.txt' }
+if (-not $LogPath) { $LogPath = Join-Path (Get-EvidenceFolder) 'crash-ab.txt' }
+if (-not $ArmAPath) { $ArmAPath = Join-Path (Get-EvidenceFolder) 'crash-arm-a.txt' }
 $null = New-Item -ItemType Directory -Force -Path (Split-Path -Parent $LogPath)
 
 $log = New-Object Collections.Generic.List[string]
@@ -173,7 +173,7 @@ else {
 
 if (-not $SkipArmA) {
     Stop-Ai | Out-Null
-    & $install | Out-Null
+    & $install -Edition | Out-Null
 }
 Note 'Arms B and C: plugin installed, trials interleaved.'
 for ($t = 1; $t -le $Trials; $t++) {

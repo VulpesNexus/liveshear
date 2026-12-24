@@ -24,7 +24,7 @@ Assert-NoOtherAi
 
 $repo = Split-Path -Parent $PSScriptRoot
 $install = Join-Path $PSScriptRoot 'install.ps1'
-if (-not $LogPath) { $LogPath = Join-Path $repo 'docs\evidence\crash-control.txt' }
+if (-not $LogPath) { $LogPath = Join-Path (Get-EvidenceFolder) 'crash-control.txt' }
 $null = New-Item -ItemType Directory -Force -Path (Split-Path -Parent $LogPath)
 
 $log = New-Object Collections.Generic.List[string]
@@ -49,7 +49,7 @@ Note ''
 
 foreach ($arm in @('without the plugin', 'with the plugin')) {
     Stop-Ai | Out-Null
-    if ($arm -eq 'without the plugin') { & $install -Uninstall | Out-Null } else { & $install | Out-Null }
+    if ($arm -eq 'without the plugin') { & $install -Uninstall | Out-Null } else { & $install -Edition | Out-Null }
 
     $results = @()
     for ($r = 0; $r -lt $Runs; $r++) {
@@ -68,7 +68,7 @@ foreach ($arm in @('without the plugin', 'with the plugin')) {
 
 # Leave the plugin installed.
 Stop-Ai | Out-Null
-& $install | Out-Null
+& $install -Edition | Out-Null
 Start-Ai | Out-Null
 
 Save-ProbeTranscript -Path $LogPath -Lines $log

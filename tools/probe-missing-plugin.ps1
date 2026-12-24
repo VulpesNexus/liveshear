@@ -38,7 +38,7 @@ Assert-NoOtherAi
 
 $repo = Split-Path -Parent $PSScriptRoot
 $install = Join-Path $PSScriptRoot 'install.ps1'
-if (-not $LogPath) { $LogPath = Join-Path $repo 'docs\evidence\missing-plugin.txt' }
+if (-not $LogPath) { $LogPath = Join-Path (Get-EvidenceFolder) 'missing-plugin.txt' }
 $null = New-Item -ItemType Directory -Force -Path (Split-Path -Parent $LogPath)
 
 $scratch = Join-Path $env:TEMP 'liveshear-probe'
@@ -46,7 +46,7 @@ $null = New-Item -ItemType Directory -Force -Path $scratch
 $withPlugin = Join-Path $scratch 'shear-with-plugin.ai'
 $reSaved = Join-Path $scratch 'shear-resaved-without-plugin.ai'
 
-if (-not $CrashLogPath) { $CrashLogPath = Join-Path $repo 'docs\evidence\crash-arm-a.txt' }
+if (-not $CrashLogPath) { $CrashLogPath = Join-Path (Get-EvidenceFolder) 'crash-arm-a.txt' }
 
 $log = New-Object Collections.Generic.List[string]
 function Note([string] $line) { $log.Add($line); Write-Output $line }
@@ -261,7 +261,7 @@ finally {
         Note 'Phase 2 did not finish. Putting the plugin back before anything else runs.'
         try { Stop-Ai | Out-Null } catch { }
         if (Get-AiProcess) { Get-AiProcess | Stop-Process -Force; Start-Sleep -Seconds 2 }
-        & $install | Out-Null
+        & $install -Edition | Out-Null
         $where = Get-AiAdditionalPluginFolder
         if ($where) {
             Note ("plugin restored: {0}" -f (Test-Path (Join-Path $where "LiveShear.aip")))
@@ -273,7 +273,7 @@ finally {
 # ------------------------------------------------- phase 3: plugin reinstalled
 Note '=== Phase 3: the plugin reinstalled ==='
 Stop-Ai | Out-Null
-& $install | Out-Null
+& $install -Edition | Out-Null
 Start-Ai | Out-Null
 
 Invoke-AiScript 'while (app.documents.length > 0) { app.documents[0].close(SaveOptions.DONOTSAVECHANGES); }' | Out-Null

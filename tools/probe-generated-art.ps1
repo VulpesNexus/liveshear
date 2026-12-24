@@ -40,7 +40,7 @@ $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'ai.ps1')
 
 $repo = Split-Path -Parent $PSScriptRoot
-if (-not $OutPath) { $OutPath = Join-Path $repo 'docs\evidence\generated-art.txt' }
+if (-not $OutPath) { $OutPath = Join-Path (Get-EvidenceFolder) 'generated-art.txt' }
 $images = Join-Path ([IO.Path]::GetTempPath()) 'liveshear-generated'
 $null = New-Item -ItemType Directory -Force -Path (Split-Path -Parent $OutPath)
 $null = New-Item -ItemType Directory -Force -Path $images

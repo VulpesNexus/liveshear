@@ -26,7 +26,7 @@ $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'ai.ps1')
 
 $repo = Split-Path -Parent $PSScriptRoot
-if (-not $LogPath) { $LogPath = Join-Path $repo 'docs\evidence\crash-probe.txt' }
+if (-not $LogPath) { $LogPath = Join-Path (Get-EvidenceFolder) 'crash-probe.txt' }
 $null = New-Item -ItemType Directory -Force -Path (Split-Path -Parent $LogPath)
 
 $scratch = Join-Path $env:TEMP 'liveshear-probe'

@@ -24,7 +24,7 @@ $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'ai.ps1')
 
 $repo = Split-Path -Parent $PSScriptRoot
-if (-not $OutPath) { $OutPath = Join-Path $repo 'docs\evidence\anchor.tsv' }
+if (-not $OutPath) { $OutPath = Join-Path (Get-EvidenceFolder) 'anchor.tsv' }
 $null = New-Item -ItemType Directory -Force -Path (Split-Path -Parent $OutPath)
 
 Install-AiHarness | Out-Null

@@ -45,7 +45,7 @@ $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'ai.ps1')
 
 $repo = Split-Path -Parent $PSScriptRoot
-if (-not $LogPath) { $LogPath = Join-Path $repo 'docs\evidence\about-placement.tsv' }
+if (-not $LogPath) { $LogPath = Join-Path (Get-EvidenceFolder) 'about-placement.tsv' }
 
 Start-ProbeResults -Probe 'about-placement'
 

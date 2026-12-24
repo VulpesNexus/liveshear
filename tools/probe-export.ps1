@@ -21,7 +21,7 @@ $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'ai.ps1')
 
 $repo = Split-Path -Parent $PSScriptRoot
-if (-not $OutPath) { $OutPath = Join-Path $repo 'docs\evidence\export.txt' }
+if (-not $OutPath) { $OutPath = Join-Path (Get-EvidenceFolder) 'export.txt' }
 if (-not $WorkFolder) { $WorkFolder = Join-Path ([IO.Path]::GetTempPath()) 'liveshear-export' }
 $null = New-Item -ItemType Directory -Force -Path (Split-Path -Parent $OutPath)
 $null = New-Item -ItemType Directory -Force -Path $WorkFolder

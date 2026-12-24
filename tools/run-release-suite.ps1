@@ -65,7 +65,7 @@ $env:PYTHONIOENCODING = 'utf-8'
 Assert-NoOtherAi
 
 $repo = Split-Path -Parent $PSScriptRoot
-$evidence = Join-Path $repo 'docs\evidence'
+$evidence = Get-EvidenceFolder
 $null = New-Item -ItemType Directory -Force -Path $evidence
 
 $summary = New-Object Collections.Generic.List[string]
@@ -291,8 +291,9 @@ finally {
     }
 }
 
-Run 'test matrix' { python (Join-Path $PSScriptRoot 'make-test-matrix.py') $evidence (Join-Path $repo 'docs\RELEASE_TEST_MATRIX.md') }
-Run 'support matrix' { python (Join-Path $PSScriptRoot 'make-support-matrix.py') $evidence (Join-Path $repo 'docs\SUPPORT_MATRIX.md') }
+$suffix = if ($script:AiGeneration -eq 30) { '' } else { '_{0}' -f (1996 + $script:AiGeneration) }
+Run 'test matrix' { python (Join-Path $PSScriptRoot 'make-test-matrix.py') $evidence (Join-Path $repo "docs\RELEASE_TEST_MATRIX$suffix.md") }
+Run 'support matrix' { python (Join-Path $PSScriptRoot 'make-support-matrix.py') $evidence (Join-Path $repo "docs\SUPPORT_MATRIX$suffix.md") }
 Run 'registry'    {
     $r = Send-AiMessage registry
     [System.IO.File]::WriteAllText((Join-Path $evidence 'registry.txt'), $r)

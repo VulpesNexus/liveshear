@@ -21,7 +21,7 @@ $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'ai.ps1')
 
 $repo = Split-Path -Parent $PSScriptRoot
-if (-not $OutPath) { $OutPath = Join-Path $repo 'docs\evidence\undo.txt' }
+if (-not $OutPath) { $OutPath = Join-Path (Get-EvidenceFolder) 'undo.txt' }
 $null = New-Item -ItemType Directory -Force -Path (Split-Path -Parent $OutPath)
 
 $log = New-Object Collections.Generic.List[string]

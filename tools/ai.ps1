@@ -47,6 +47,18 @@ function Assert-NoOtherAi {
     }
 }
 
+function Get-EvidenceFolder {
+    <#
+    .SYNOPSIS
+        Where the results for one edition go: docs\evidence for Illustrator
+        2026 and docs\evidence\2027 for 2027, so neither run replaces the
+        other's. Without a year, the edition of the Illustrator driven.
+    #>
+    param([int] $Year = (1996 + $script:AiGeneration))
+    $folder = Join-Path (Split-Path -Parent $PSScriptRoot) 'docs\evidence'
+    if ($Year -eq 2026) { $folder } else { Join-Path $folder $Year }
+}
+
 function Assert-AiSdkYear {
     <#
     .SYNOPSIS

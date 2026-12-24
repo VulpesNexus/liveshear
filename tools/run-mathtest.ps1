@@ -16,6 +16,7 @@
 param([string] $OutPath)
 
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'ai.ps1')
 
 $repo = Split-Path -Parent $PSScriptRoot
 $source = Join-Path $PSScriptRoot 'mathtest\mathtest.cpp'
@@ -25,7 +26,7 @@ $plugin = Join-Path $repo 'plugin\Source'
 # replace mathtest.exe -- a file still held open by the previous run, reported
 # as "the arithmetic test did not compile", which is not what had happened.
 $work = Join-Path ([IO.Path]::GetTempPath()) ('liveshear-mathtest-' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
-if (-not $OutPath) { $OutPath = Join-Path $repo 'docs\evidence\mathtest.txt' }
+if (-not $OutPath) { $OutPath = Join-Path (Get-EvidenceFolder) 'mathtest.txt' }
 $null = New-Item -ItemType Directory -Force -Path $work
 $null = New-Item -ItemType Directory -Force -Path (Split-Path -Parent $OutPath)
 
