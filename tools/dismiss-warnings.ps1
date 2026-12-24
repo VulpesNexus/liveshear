@@ -16,16 +16,19 @@
     app.userInteractionLevel = DONTDISPLAYALERTS does not cover this one. That
     suppresses alerts a script causes; this is raised while a document opens.
 
-    Start it before the probe and it presses OK on anything titled "Adobe
-    Illustrator" until its time runs out:
+    Start it before the probe and it presses OK on the warnings of the
+    Illustrator these tools drive until its time runs out:
 
         $job = Start-Job -FilePath .\tools\dismiss-warnings.ps1 -ArgumentList 10
         .\tools\probe-missing-plugin.ps1
         Receive-Job $job -Wait | Out-Null
 
     It is deliberately narrow: only windows of class #32770 whose title is
-    exactly "Adobe Illustrator". The effect's own dialog has its own class and
-    is never touched, so a probe driving that is unaffected.
+    exactly "Adobe Illustrator", and only those of the Illustrator that
+    AI_GENERATION names, 2026 without it. A warning of the other version
+    belongs to whoever opened it. Through 0.1.3 the title alone decided, so a
+    box of that version was answered as well. The effect's own dialog has its
+    own class and is never touched, so a probe driving that is unaffected.
 #>
 param([int] $Minutes = 10)
 
@@ -41,10 +44,14 @@ public static class AiWarning {
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetWindowTextW(IntPtr h, StringBuilder s, int n);
     [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
     [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
-    public static int DismissAll() {
+    [DllImport("user32.dll")] public static extern int GetWindowThreadProcessId(IntPtr h, out int processId);
+    public static int DismissAll(int[] processIds) {
         var hits = new List<IntPtr>();
         EnumWindows(delegate(IntPtr h, IntPtr p) {
             if (!IsWindowVisible(h)) return true;
+            int processId;
+            GetWindowThreadProcessId(h, out processId);
+            if (Array.IndexOf(processIds, processId) < 0) return true;
             var c = new StringBuilder(64);
             GetClassNameW(h, c, 64);
             var t = new StringBuilder(160);
@@ -61,10 +68,17 @@ public static class AiWarning {
 }
 "@
 
+# As ai.ps1 finds it. A job started from this file cannot load that one: it has
+# no $PSScriptRoot, and starts in another folder. It does inherit the variable.
+$generation = if ($env:AI_GENERATION) { [int] $env:AI_GENERATION } else { 30 }
+$exe = 'C:\Program Files\Adobe\Adobe Illustrator {0}\Support Files\Contents\Windows\Illustrator.exe' -f (1996 + $generation)
+
 $total = 0
 $deadline = (Get-Date).AddMinutes($Minutes)
 while ((Get-Date) -lt $deadline) {
-    $total += [AiWarning]::DismissAll()
+    # Asked again each time, because the probe quits and starts it in between.
+    $driven = @(Get-Process Illustrator -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $exe } | ForEach-Object { $_.Id })
+    if ($driven.Count) { $total += [AiWarning]::DismissAll($driven) }
     Start-Sleep -Milliseconds 800
 }
 "dismissed $total Illustrator $(if ($total -eq 1) { 'warning' } else { 'warnings' })"

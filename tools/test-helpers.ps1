@@ -13,8 +13,9 @@
     The tools quit, and when that fails end, the Illustrator they drive. With
     two versions installed they once could not tell which one was open, and
     would have ended a session of the other version with its unsaved work. The
-    last part checks, on made-up processes, that they leave that one alone.
-    The real process list, COM, and Illustrator are never touched.
+    last part checks, on made-up processes, that they leave that one alone,
+    and on a window of its own that a message box of another process is not
+    answered. The real process list, COM, and Illustrator are never touched.
 #>
 [CmdletBinding()]
 param()
@@ -96,6 +97,34 @@ try {
     Check 'an SDK of another year is refused' ($said -like 'The 2026 edition needs*this is the 2027 one*') $said
 }
 finally { [IO.Directory]::Delete($sdk, $true) }
+
+# ---- whose message boxes are answered -----------------------------------
+#
+# A stand-in for Illustrator's warning: the same class and title, outside the
+# screen, never activated, and owned by this process.
+& (Join-Path $PSScriptRoot 'dismiss-warnings.ps1') -Minutes 0 | Out-Null
+Add-Type @"
+using System;
+using System.Runtime.InteropServices;
+public static class FakeWarning {
+    [StructLayout(LayoutKind.Sequential)] struct MSG { public IntPtr hwnd; public uint message; public IntPtr w, l; public uint time; public int x, y; }
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)] static extern IntPtr CreateWindowExW(uint ex, string cls, string title, uint style, int x, int y, int w, int h, IntPtr parent, IntPtr menu, IntPtr instance, IntPtr param);
+    [DllImport("user32.dll")] static extern bool PeekMessageW(out MSG m, IntPtr h, uint first, uint last, uint remove);
+    [DllImport("user32.dll")] public static extern bool DestroyWindow(IntPtr h);
+    public static IntPtr Open() { return CreateWindowExW(0x08000080, "#32770", "Adobe Illustrator", 0x90000000, -32000, -32000, 200, 100, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero); }
+    public static int Keys(IntPtr h) { MSG m; int n = 0; while (PeekMessageW(out m, h, 0x0100, 0x0101, 1)) n++; return n; }
+}
+"@
+$box = [FakeWarning]::Open()
+try {
+    $answered = [AiWarning]::DismissAll([int[]] @(4))
+    $keys = [FakeWarning]::Keys($box)
+    Check 'a warning of another process is left alone' ($box -ne [IntPtr]::Zero -and $answered -eq 0 -and $keys -eq 0) "$answered answered, $keys keys"
+    $answered = [AiWarning]::DismissAll([int[]] @($PID))
+    $keys = [FakeWarning]::Keys($box)
+    Check 'a warning of the driven Illustrator is answered' ($answered -eq 1 -and $keys -eq 2) "$answered answered, $keys keys"
+}
+finally { $null = [FakeWarning]::DestroyWindow($box) }
 
 # No tool may go around the functions that find Illustrator.
 $byName = @(Get-ChildItem -Path $PSScriptRoot -Filter *.ps1 | Where-Object { $_.Name -ne 'test-helpers.ps1' } |
