@@ -12,6 +12,8 @@ Nothing about the geometry, the stored values, or what the dialog does changed.
 
 **The crash comparison was not re-run**, for the same reason as in 0.1.2: none of its trials opens the dialog or the About window, which are all this release changed. Its files still describe 0.1.1. Everything else was measured again against this binary.
 
+**Illustrator 2027:** this same build also loads in Illustrator 2027 (31.0.1). Put *LiveShear.aip* in `%LOCALAPPDATA%\Adobe Illustrator Plug-ins\31` and set the Additional Plug-ins Folder once in that version. It was tried by hand on 2026-12-12 and behaved as expected; the measurements were made in Illustrator 2026.
+
 ## 0.1.2
 
 **The axis is chosen the way Illustrator chooses it.** The dialog has *Horizontal*, *Vertical*, and *Angle* buttons, as *Object > Transform > Shear* does. *Horizontal* and *Vertical* set the axis to 0° and 90° and lock the *Axis Angle* slider; *Angle* unlocks it. Like Illustrator's, the buttons are only names for those two angles: nothing new is stored, so documents stay readable by 0.1.1. An axis of −90° shears exactly like one of 90°, but it opens under *Angle*, as stored, so pressing *OK* on it does not quietly rewrite the number.
