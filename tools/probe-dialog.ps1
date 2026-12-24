@@ -668,6 +668,14 @@ try {
     # full precision.
     Check 'a value typed with trailing text reads as a number, at the dialog''s resolution' (Near (StoredAngle) 18.3 0.001) ("typing '18.25 deg' committed " + (StoredAngle) + " degrees: the trailing text is ignored and the value is rounded once, to the tenth of a degree the sliders and fields work in")
 
+    # A script can store more than the fields show. Opening such an effect and
+    # pressing OK used to replace both numbers with the rounded ones on screen.
+    New-Case 18.25 37.25
+    $transcript = Invoke-Dialog -Button 'ok'
+    Note 'driver transcript (nothing changed):'
+    foreach ($t in $transcript) { Note ("       " + $t) }
+    Check 'pressing OK without a change keeps the precision a script stored' ((Near (StoredAngle) 18.25 0.001) -and (Near (StoredAxis) 37.25 0.001)) ("18.25 along 37.25 was stored; after OK the effect holds " + (StoredAngle) + " along " + (StoredAxis))
+
     New-Case 5
     $transcript = Invoke-Dialog -Button 'ok' -TypeInto '95'
     Note 'driver transcript (typed past the limit):'

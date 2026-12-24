@@ -29,7 +29,7 @@ Behavior that is simply how the effect works — how it composes with other effe
 
 ## The dialog works to a tenth of a degree
 
-**Product limitation.** The sliders carry tenths of a degree and the fields show one decimal, so that is the resolution the dialog offers: type 18.25 and it becomes 18.3, which is what the field then shows and what gets stored. A script writing the parameter dictionary directly is not limited this way — the effect honors whatever angle it is given, to full precision. **Affected:** anyone wanting a hundredth of a degree from the dialog. **Workaround:** set it from a script. **Planned:** possibly, if anyone wants it; 0.1° on a 100 pt object is 0.17 pt.
+**Product limitation.** The sliders carry tenths of a degree and the fields show one decimal, so that is the resolution the dialog offers: type 18.25 and it becomes 18.3, which is what the field then shows and what gets stored. A script writing the parameter dictionary directly is not limited this way — the effect honors whatever angle it is given, to full precision. Opening such an effect in the dialog and pressing *OK* keeps what the script stored unless an angle is changed. **Affected:** anyone wanting a hundredth of a degree from the dialog. **Workaround:** set it from a script. **Planned:** possibly, if anyone wants it; 0.1° on a 100 pt object is 0.17 pt.
 
 ## The reference point is always the center
 

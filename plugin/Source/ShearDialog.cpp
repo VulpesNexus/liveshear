@@ -75,7 +75,7 @@ namespace
     const int kIdAngle       = 1009;
 
     /** Sliders are integral, so both angles are carried in tenths of a degree. */
-    const int kScale = 10;
+    const int kScale = shear::kDialogScale;
 
     /** The shear field stops one degree short of vertical; ShearMath.h explains
         why, and SanitizeShearAngle enforces the same limit for values that
@@ -151,14 +151,16 @@ namespace
     }
 
     /** Formats to one decimal in the C locale, whatever locale the host has
-        left the process in. */
+        left the process in. Rounded first, the way the slider rounds, because
+        a stream rounds a half to even: a stored 18.25 would read 18.2 beside
+        a slider at 18.3. */
     std::wstring Format(double v)
     {
         std::wostringstream o;
         o.imbue(std::locale::classic());
         o.setf(std::ios::fixed, std::ios::floatfield);
         o.precision(1);
-        o << v;
+        o << shear::ToDialogResolution(v);
         return o.str();
     }
 
@@ -245,33 +247,12 @@ namespace
         Republish(dd);
     }
 
-    /** Rounds to the resolution the dialog actually offers.
-
-        The slider carries tenths of a degree and the fields show one decimal,
-        so a tenth is what this dialog can express. Without rounding here the
-        same typed number ends up as three different values: the slider rounds
-        a half away from zero, the field's formatting rounds a half to even,
-        and the state keeps the unrounded number until something re-reads the
-        field and quietly replaces it with what is on screen. Typing 18.25 then
-        committed 18.2 while the slider sat at 18.3.
-
-        Rounding once, on the way in, means the number shown, the slider
-        position, and the value stored are the same number. A script writing
-        the parameter dictionary directly is not affected: the effect honors
-        whatever it is given, to full precision. */
-    double ToDialogResolution(double v)
-    {
-        // std::round takes a half away from zero, which is what std::lround
-        // does for the slider; using the same one in both places is the point.
-        return std::round(v * kScale) / kScale;
-    }
-
     void ApplyValue(DialogData* dd, bool isShear, double v)
     {
         dd->updating = true;
         if (isShear)
         {
-            v = ToDialogResolution(Clamp(v, kShearMin, kShearMax));
+            v = shear::ToDialogResolution(Clamp(v, kShearMin, kShearMax));
             dd->state->shearAngle = v;
             SendMessageW(dd->shearSlider, TBM_SETPOS, TRUE,
                          static_cast<LPARAM>(std::lround(v * kScale)));
@@ -283,7 +264,7 @@ namespace
             // so it is wrapped into the range rather than clipped to its end:
             // 200 degrees means the same shear as -160 and should show as -160,
             // where clamping to 180 would silently change the result.
-            v = ToDialogResolution(shear::SanitizeAxisAngle(v));
+            v = shear::ToDialogResolution(shear::SanitizeAxisAngle(v));
             dd->state->axisAngle = v;
             SendMessageW(dd->axisSlider, TBM_SETPOS, TRUE,
                          static_cast<LPARAM>(std::lround(v * kScale)));
@@ -391,6 +372,18 @@ namespace
             // goes back to the value that is actually in effect.
             dd->updating = true;
             SetEditValue(field, isShear ? dd->state->shearAngle : dd->state->axisAngle);
+            dd->updating = false;
+            return;
+        }
+
+        // OK and leaving the field both come here, whether or not anything was
+        // typed, so a value that only repeats what the field shows is not an
+        // edit: a script can store more precision than that.
+        const double held = isShear ? dd->state->shearAngle : dd->state->axisAngle;
+        if (shear::ReadsTheSame(held, v))
+        {
+            dd->updating = true;
+            SetEditValue(field, held);
             dd->updating = false;
             return;
         }

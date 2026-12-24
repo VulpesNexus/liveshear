@@ -392,6 +392,16 @@ int main()
         Check(s == 5.0 && a == 37.0, "and so it does with nothing remembered");
     }
 
+    // ---- when a field holds a new value --------------------------------------
+    {
+        Near(shear::ToDialogResolution(18.25), 18.3, 0.0, "a stored 18.25 shows as 18.3");
+        Near(shear::ToDialogResolution(-18.25), -18.3, 0.0, "and -18.25 as -18.3");
+        Check(shear::ReadsTheSame(18.25, 18.3), "the 18.3 shown for 18.25 is not a new value, so OK keeps 18.25");
+        Check(shear::ReadsTheSame(-37.04, -37.0), "nor is the -37.0 shown for -37.04");
+        Check(!shear::ReadsTheSame(18.25, 18.2), "18.2 is a new value");
+        Check(!shear::ReadsTheSame(18.25, 18.4), "and so is 18.4");
+    }
+
     // ---- the dialog layout at display scales there is no monitor for -----
     //
     // The dialog is measured on a 96-dpi display, which is the only kind

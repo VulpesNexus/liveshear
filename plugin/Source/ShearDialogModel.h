@@ -12,8 +12,8 @@
 // every plugin built from it. See LICENSE-EXCEPTION.
 
 //  ShearDialogModel.h -- the decisions the dialog makes that need no window:
-//  which axis button an angle selects, what a button stands for, and which
-//  values the dialog opens with.
+//  which axis button an angle selects, what a button stands for, which values
+//  the dialog opens with, and when a field holds a new value.
 //
 //  Split out for the same reason as ShearLayout.h: tools/mathtest checks these
 //  without Illustrator and without Windows.
@@ -21,8 +21,43 @@
 #ifndef SHEAR_DIALOG_MODEL_H
 #define SHEAR_DIALOG_MODEL_H
 
+#include <cmath>
+
 namespace shear
 {
+    /** Steps per degree: the sliders are integral and carry tenths, and the
+        fields show one decimal. */
+    const int kDialogScale = 10;
+
+    /** Rounds to the resolution the dialog actually offers.
+
+        The slider carries tenths of a degree and the fields show one decimal,
+        so a tenth is what this dialog can express. Without rounding here the
+        same typed number ends up as three different values: the slider rounds
+        a half away from zero, the field's formatting rounds a half to even,
+        and the state keeps the unrounded number until something re-reads the
+        field and quietly replaces it with what is on screen. Typing 18.25 then
+        committed 18.2 while the slider sat at 18.3.
+
+        Rounding once, on the way in, means the number shown, the slider
+        position, and the value stored are the same number. A script writing
+        the parameter dictionary directly is not affected: the effect honors
+        whatever it is given, to full precision. */
+    inline double ToDialogResolution(double v)
+    {
+        // std::round takes a half away from zero, which is what std::lround
+        // does for the slider; using the same one in both places is the point.
+        return std::round(v * kDialogScale) / kDialogScale;
+    }
+
+    /** True when a number read from a field is the one the field shows for
+        the angle in effect, so taking it over would change nothing but round
+        away the precision a script stored. */
+    inline bool ReadsTheSame(double held, double typed)
+    {
+        return ToDialogResolution(typed) == ToDialogResolution(held);
+    }
+
     /** The three axis choices of Illustrator's own Object > Transform > Shear
         dialog. None of them is stored. Illustrator's Horizontal and Vertical
         buttons only set its axis angle to 0 and 90 degrees, and these do the
