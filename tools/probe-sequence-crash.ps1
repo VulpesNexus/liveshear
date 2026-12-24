@@ -57,9 +57,9 @@ function Latest-Offset {
 }
 
 function Kill-Ai {
-    Get-Process Illustrator -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+    Get-AiProcess | Stop-Process -Force -ErrorAction SilentlyContinue
     $deadline = (Get-Date).AddSeconds(60)
-    while ((Get-Process Illustrator -ErrorAction SilentlyContinue) -and (Get-Date) -lt $deadline) { Start-Sleep -Milliseconds 500 }
+    while ((Get-AiProcess) -and (Get-Date) -lt $deadline) { Start-Sleep -Milliseconds 500 }
 }
 
 # One trial: the composition work, then the save-and-reopen work, in one

@@ -81,7 +81,7 @@ function Compare-Bitmaps($a, $b) {
     return [double] $differing / $total
 }
 
-function Get-Title { (Get-Process Illustrator).MainWindowTitle }
+function Get-Title { (Get-AiProcess).MainWindowTitle }
 
 Install-AiHarness | Out-Null
 Start-ProbeResults -Probe 'gpu'
@@ -90,7 +90,7 @@ Note 'Live Shear -- GPU against CPU preview'
 Note ("Run at {0}" -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'))
 Note ''
 
-$proc = Get-Process Illustrator
+$proc = Get-AiProcess
 $hwnd = $proc.MainWindowHandle
 $shell = New-Object -ComObject WScript.Shell
 $shell.AppActivate($proc.Id) | Out-Null

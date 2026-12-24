@@ -172,7 +172,7 @@ Check 'no submenu of its own has come back' (-not ($group -like 'Live 3rd Party*
 Check 'it is not inside one of Adobe''s own submenus' (-not ($group -like 'Live Vector*')) `
     'menu placement' 'no group named Live Vector... -- that placement breaks Apply Last Effect' `
     ("the group is '{0}'" -f $group)
-Check 'the item still reads Shear...' ($itemText -like 'Shear*') `
+Check 'the item still reads Shear...' ($itemText -ceq 'Shear...') `
     'menu placement' 'Shear...' $itemText
 
 #  Draws a rectangle, picks the menu item on it with the driver working the

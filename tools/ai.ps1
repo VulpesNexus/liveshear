@@ -10,13 +10,50 @@
         Send-AiMessage registry
 #>
 
+# Which Illustrator the tools drive: 30 is 2026, 31 is 2027. An environment
+# variable, so that a probe another script starts drives the same one.
+#
+# Two versions can be installed side by side, and a session of the other one is
+# somebody's work: nothing here may attach to it, quit it, or end it. So the
+# COM name carries the version, because the plain one means whichever version
+# was registered last, and processes are told apart by the file they run.
+$script:AiGeneration = if ($env:AI_GENERATION) { [int] $env:AI_GENERATION } else { 30 }
+$script:AiExe = 'C:\Program Files\Adobe\Adobe Illustrator {0}\Support Files\Contents\Windows\Illustrator.exe' -f (1996 + $script:AiGeneration)
+
+function Get-AiProcess {
+    <#
+    .SYNOPSIS
+        The running Illustrator that these tools drive, and no other version.
+    #>
+    Get-Process Illustrator -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $script:AiExe }
+}
+
+function Assert-NoOtherAi {
+    <#
+    .SYNOPSIS
+        Stops with a message when another version of Illustrator is open.
+    .DESCRIPTION
+        The workspace guard cannot tell two versions apart, and a probe that
+        moves windows or sends keys needs the desktop to itself. A process
+        that is on its way out no longer says which file it runs, so it gets a
+        few seconds to go before it counts.
+    #>
+    $deadline = (Get-Date).AddSeconds(5)
+    while (@(Get-Process Illustrator -ErrorAction SilentlyContinue | Where-Object { $_.Path -ne $script:AiExe }).Count) {
+        if ((Get-Date) -ge $deadline) {
+            throw ('Another Illustrator than the one these tools drive ({0}) is open. Close it and run this again.' -f (1996 + $script:AiGeneration))
+        }
+        Start-Sleep -Milliseconds 500
+    }
+}
+
 function Get-AiApp {
     [CmdletBinding()]
     param([int] $TimeoutSeconds = 180)
 
     $deadline = (Get-Date).AddSeconds($TimeoutSeconds)
     while ($true) {
-        try { return [Runtime.InteropServices.Marshal]::GetActiveObject('Illustrator.Application') }
+        try { return [Runtime.InteropServices.Marshal]::GetActiveObject('Illustrator.Application.' + $script:AiGeneration) }
         catch {
             if ((Get-Date) -ge $deadline) { throw 'Illustrator is not reachable over COM.' }
             Start-Sleep -Seconds 2
@@ -59,7 +96,7 @@ function Stop-Ai {
     [CmdletBinding()]
     param()
 
-    if (-not (Get-Process Illustrator -ErrorAction SilentlyContinue)) { return 'Illustrator was not running.' }
+    if (-not (Get-AiProcess)) { return 'Illustrator was not running.' }
 
     # Close every document first so nothing can raise a save prompt, then quit.
     # Application.Quit() is unreliable once a document has been opened and
@@ -69,10 +106,10 @@ function Stop-Ai {
     try { Invoke-AiScript 'app.executeMenuCommand("quit");' | Out-Null } catch { }
 
     $deadline = (Get-Date).AddSeconds(120)
-    while ((Get-Process Illustrator -ErrorAction SilentlyContinue) -and (Get-Date) -lt $deadline) {
+    while ((Get-AiProcess) -and (Get-Date) -lt $deadline) {
         Start-Sleep -Milliseconds 500
     }
-    if (Get-Process Illustrator -ErrorAction SilentlyContinue) { throw 'Illustrator did not quit.' }
+    if (Get-AiProcess) { throw 'Illustrator did not quit.' }
     Invoke-WorkspaceGuard Restore
     'Illustrator stopped.'
 }
@@ -121,7 +158,7 @@ function Wait-AiReady {
             # After a crash, Illustrator starts on a prompt offering to launch
             # or to run diagnostics, and no script runs until it is answered.
             # A posted click answers it without taking the mouse or the focus.
-            $running = Get-Process Illustrator -ErrorAction SilentlyContinue | Select-Object -First 1
+            $running = Get-AiProcess | Select-Object -First 1
             if ($running) { [AiLaunch]::AnswerCrashPrompt($running.Id) | Out-Null }
             Start-Sleep -Seconds 2
         }
@@ -189,7 +226,9 @@ public static class AiLaunch {
 
 function Start-Ai {
     [CmdletBinding()]
-    param([string] $Exe = 'C:\Program Files\Adobe\Adobe Illustrator 2026\Support Files\Contents\Windows\Illustrator.exe')
+    param()
+
+    Assert-NoOtherAi
 
     # Shown but never activated, so the restart before each probe does not
     # take the foreground from whoever is using the machine; Start-Process
@@ -200,9 +239,9 @@ function Start-Ai {
     # from this process, not WMI, so Illustrator inherits this environment and
     # LIVESHEAR_LOG with it. Started in Illustrator's own folder: its helper
     # processes outlive it holding the folder they were started in.
-    if (-not (Get-Process Illustrator -ErrorAction SilentlyContinue)) {
+    if (-not (Get-AiProcess)) {
         Invoke-WorkspaceGuard Save
-        $id = [AiLaunch]::Start($Exe, (Split-Path -Parent $Exe))
+        $id = [AiLaunch]::Start($script:AiExe, (Split-Path -Parent $script:AiExe))
         if ($id -le 0) { throw ('Illustrator could not be started: Win32 error {0}.' -f (-$id)) }
     }
     if (-not (Wait-AiReady)) { throw 'Illustrator started but never became ready to run a script.' }
@@ -491,7 +530,7 @@ function Get-AiAdditionalPluginFolder {
         duplicating the parsing.
     #>
     [CmdletBinding()]
-    param([int] $Generation = 30)
+    param([int] $Generation = $script:AiGeneration)
 
     $roaming = [Environment]::GetFolderPath('ApplicationData')
     $locale = 'en_US'

@@ -9,6 +9,12 @@
     ASCII, so a path with one character outside ASCII in it could never match.
     This plants such a path in a made-up binary, in each encoding it could
     have been written in, and checks that it is found.
+
+    The tools quit, and when that fails end, the Illustrator they drive. With
+    two versions installed they once could not tell which one was open, and
+    would have ended a session of the other version with its unsaved work. The
+    last part checks, on made-up processes, that they leave that one alone.
+    The real process list, COM, and Illustrator are never touched.
 #>
 [CmdletBinding()]
 param()
@@ -41,6 +47,43 @@ foreach ($case in @(@(0, '0 effects'), @(1, '1 effect'), @(2, '2 effects'))) {
     $text = Format-Count $case[0] 'effect' 'effects'
     Check ("{0} takes the right noun" -f $case[0]) ($text -ceq $case[1]) $text
 }
+
+# ---- which Illustrator the tools act on ---------------------------------
+#
+# Stand-ins for everything that would reach a real Illustrator. A function
+# answers before a cmdlet of the same name, in ai.ps1's functions too.
+$script:running = @()
+$script:reached = ''
+function Get-Process { [CmdletBinding()] param([string] $Name) $script:running }
+function Invoke-AiScript { $script:reached = 'a script'; throw 'reached Illustrator' }
+function Invoke-WorkspaceGuard { $script:reached = 'the launch'; throw 'reached the launch' }
+function New-FakeAi([int] $year) {
+    [pscustomobject]@{ Year = $year; Path = "C:\Program Files\Adobe\Adobe Illustrator $year\Support Files\Contents\Windows\Illustrator.exe" }
+}
+function Get-Refusal([scriptblock] $action) {
+    try { & $action | Out-Null; 'nothing was refused' } catch { $_.Exception.Message }
+}
+
+$script:AiExe = (New-FakeAi 2026).Path
+$script:running = @((New-FakeAi 2026), (New-FakeAi 2027))
+$found = @(Get-AiProcess | ForEach-Object { $_.Year }) -join ', '
+Check 'with two versions open, only the driven one is found' ($found -eq '2026') "found $found"
+
+$script:running = @(New-FakeAi 2027)
+Check 'with only the other version open, there is nothing to end' (@(Get-AiProcess).Count -eq 0) 'the other version was found'
+$said = Stop-Ai
+Check 'and nothing to quit' ($said -eq 'Illustrator was not running.' -and -not $script:reached) "$said $script:reached"
+$said = Get-Refusal { Start-Ai }
+Check 'and the driven one is not started beside it' ($said -like 'Another Illustrator*' -and -not $script:reached) $said
+
+$script:running = @(New-FakeAi 2026)
+Check 'with only the driven version open, nothing is refused' ((Get-Refusal { Assert-NoOtherAi }) -eq 'nothing was refused') 'refused'
+
+# No tool may go around those two functions.
+$byName = @(Get-ChildItem -Path $PSScriptRoot -Filter *.ps1 | Where-Object { $_.Name -ne 'test-helpers.ps1' } |
+            Select-String -Pattern 'Stop-Process -Name', "GetActiveObject\('Illustrator\.Application'\)", 'Get-Process Illustrator[^|]*\|\s*Stop-Process' |
+            ForEach-Object { '{0}:{1}' -f $_.Filename, $_.LineNumber })
+Check 'no tool ends or attaches to an Illustrator by name alone' ($byName.Count -eq 0) ($byName -join ', ')
 
 Write-Output ''
 Write-Output ("{0} passed, {1} failed" -f $script:pass, $script:fail)

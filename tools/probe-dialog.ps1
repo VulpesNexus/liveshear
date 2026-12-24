@@ -58,7 +58,7 @@ function Near([double] $a, [double] $b, [double] $tol = 0.01) { [Math]::Abs($a -
 $driver = {
     param([double[]] $Angles, [string] $Button, [string] $ResultFile, [string] $TypeInto,
           [int] $PreviewClicks, [int] $ArrowUps, [string] $TracePath, [string] $ShotPath,
-          [int[]] $Clicks, [string[]] $AxisKeys)
+          [int[]] $Clicks, [string[]] $AxisKeys, [string] $AiExe)
 
     Add-Type @"
 using System;
@@ -235,7 +235,7 @@ public static class Dlg {
     # where Illustrator was. Nothing here looked at a coordinate, so nothing
     # noticed.
     $ai = Get-Process Illustrator -ErrorAction SilentlyContinue |
-          Where-Object { $_.MainWindowHandle -ne [IntPtr]::Zero } | Select-Object -First 1
+          Where-Object { $_.Path -eq $AiExe -and $_.MainWindowHandle -ne [IntPtr]::Zero } | Select-Object -First 1
     if ($ai) {
         $owner = New-Object Dlg+RECT
         [Dlg]::GetWindowRect($ai.MainWindowHandle, [ref] $owner) | Out-Null
@@ -477,7 +477,7 @@ function Invoke-Dialog {
         [string[]] $AxisKeys = @()
     )
     $resultFile = Join-Path $env:TEMP ("liveshear-dialog-{0}.txt" -f [Guid]::NewGuid().ToString('N'))
-    $job = Start-Job -ScriptBlock $driver -ArgumentList $Angles, $Button, $resultFile, $TypeInto, $PreviewClicks, $ArrowUps, $TracePath, $ShotPath, $Clicks, $AxisKeys
+    $job = Start-Job -ScriptBlock $driver -ArgumentList $Angles, $Button, $resultFile, $TypeInto, $PreviewClicks, $ArrowUps, $TracePath, $ShotPath, $Clicks, $AxisKeys, $script:AiExe
     try {
         # Blocks until the dialog closes. This is the same call the Appearance
         # panel makes when an effect entry is double-clicked.
@@ -904,7 +904,7 @@ public static class HostWin {
 }
 "@ -ErrorAction SilentlyContinue
 
-    $aiProc = Get-Process Illustrator -ErrorAction SilentlyContinue |
+    $aiProc = Get-AiProcess |
               Where-Object { $_.MainWindowHandle -ne [IntPtr]::Zero } | Select-Object -First 1
     if (-not $aiProc) {
         Note '[SKIP] the dialog is pushed back on screen when Illustrator sits in the corner'

@@ -33,6 +33,8 @@ param(
 
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'ai.ps1')
+# Before the plugin is taken out, not after.
+Assert-NoOtherAi
 
 $repo = Split-Path -Parent $PSScriptRoot
 $install = Join-Path $PSScriptRoot 'install.ps1'
@@ -146,64 +148,64 @@ Note ''
 Note '=== Phase 2: the same file opened with the plugin removed ==='
 Stop-Ai | Out-Null
 & $install -Uninstall | Out-Null
-Start-Ai | Out-Null
-
-$stillThere = $false
-try { $stillThere = (Send-AiMessage version) -match 'LiveShear' } catch { }
-Note ("plugin reachable: {0}" -f $stillThere)
-
-$opened = $true
-$openError = ''
+$phase2Complete = $false
 try {
-    Invoke-AiScript 'while (app.documents.length > 0) { app.documents[0].close(SaveOptions.DONOTSAVECHANGES); }' | Out-Null
-    Invoke-AiScript ("app.open(new File(`"" + (JsPath $withPlugin) + "`")); app.redraw();") | Out-Null
-}
-catch { $opened = $false; $openError = $_.Exception.Message }
-Note ("document opens: {0} {1}" -f $opened, $openError)
-Check 'the plugin really is gone' (-not $stillThere) ("the script bridge answers: {0}" -f $stillThere)
-Check 'the document opens without the plugin' $opened $openError
-if ($opened) {
-    Note 'what the document looks like now:'
-    $without = Survey
-    Note $without
-    $withoutWidths = Widths $without
+    Start-Ai | Out-Null
 
-    $drawnSame = $true
-    $sourceSame = $true
-    foreach ($name in $authoredWidths.Keys) {
-        if (-not $withoutWidths.ContainsKey($name)) { $drawnSame = $false; $sourceSame = $false; continue }
-        if ([Math]::Abs($authoredWidths[$name][0] - $withoutWidths[$name][0]) -gt 0.01) { $drawnSame = $false }
-        if ([Math]::Abs($authoredWidths[$name][1] - $withoutWidths[$name][1]) -gt 0.01) { $sourceSame = $false }
+    $stillThere = $false
+    try { $stillThere = (Send-AiMessage version) -match 'LiveShear' } catch { }
+    Note ("plugin reachable: {0}" -f $stillThere)
+
+    $opened = $true
+    $openError = ''
+    try {
+        Invoke-AiScript 'while (app.documents.length > 0) { app.documents[0].close(SaveOptions.DONOTSAVECHANGES); }' | Out-Null
+        Invoke-AiScript ("app.open(new File(`"" + (JsPath $withPlugin) + "`")); app.redraw();") | Out-Null
     }
-    Check 'the artwork still draws sheared' $drawnSame ('drawn widths with the plugin: ' + (($authoredWidths.Keys | ForEach-Object { "$_=$($authoredWidths[$_][0])" }) -join ', ') + '; without it: ' + (($withoutWidths.Keys | ForEach-Object { "$_=$($withoutWidths[$_][0])" }) -join ', '))
-    Check 'the source geometry is neither expanded nor flattened' $sourceSame ('geometric widths with the plugin: ' + (($authoredWidths.Keys | ForEach-Object { "$_=$($authoredWidths[$_][1])" }) -join ', ') + '; without it: ' + (($withoutWidths.Keys | ForEach-Object { "$_=$($withoutWidths[$_][1])" }) -join ', '))
-    Check 'text is still live text' ($without -match 'TextFrame') 'no TextFrame in the reopened document'
+    catch { $opened = $false; $openError = $_.Exception.Message }
+    Note ("document opens: {0} {1}" -f $opened, $openError)
+    Check 'the plugin really is gone' (-not $stillThere) ("the script bridge answers: {0}" -f $stillThere)
+    Check 'the document opens without the plugin' $opened $openError
+    if ($opened) {
+        Note 'what the document looks like now:'
+        $without = Survey
+        Note $without
+        $withoutWidths = Widths $without
 
-    # Does editing the artwork still drive the effect, or is the result frozen?
-    Invoke-AiScript 'app.activeDocument.textFrames[0].contents = "Handgloves and more"; app.redraw();' | Out-Null
-    Note ''
-    Note 'after retyping the text (if the effect were still running, the sheared result would grow):'
-    Note (Survey)
+        $drawnSame = $true
+        $sourceSame = $true
+        foreach ($name in $authoredWidths.Keys) {
+            if (-not $withoutWidths.ContainsKey($name)) { $drawnSame = $false; $sourceSame = $false; continue }
+            if ([Math]::Abs($authoredWidths[$name][0] - $withoutWidths[$name][0]) -gt 0.01) { $drawnSame = $false }
+            if ([Math]::Abs($authoredWidths[$name][1] - $withoutWidths[$name][1]) -gt 0.01) { $sourceSame = $false }
+        }
+        Check 'the artwork still draws sheared' $drawnSame ('drawn widths with the plugin: ' + (($authoredWidths.Keys | ForEach-Object { "$_=$($authoredWidths[$_][0])" }) -join ', ') + '; without it: ' + (($withoutWidths.Keys | ForEach-Object { "$_=$($withoutWidths[$_][0])" }) -join ', '))
+        Check 'the source geometry is neither expanded nor flattened' $sourceSame ('geometric widths with the plugin: ' + (($authoredWidths.Keys | ForEach-Object { "$_=$($authoredWidths[$_][1])" }) -join ', ') + '; without it: ' + (($withoutWidths.Keys | ForEach-Object { "$_=$($withoutWidths[$_][1])" }) -join ', '))
+        Check 'text is still live text' ($without -match 'TextFrame') 'no TextFrame in the reopened document'
 
-    $p2 = JsPath $reSaved
-    Invoke-AiScript @"
+        # Does editing the artwork still drive the effect, or is the result frozen?
+        Invoke-AiScript 'app.activeDocument.textFrames[0].contents = "Handgloves and more"; app.redraw();' | Out-Null
+        Note ''
+        Note 'after retyping the text (if the effect were still running, the sheared result would grow):'
+        Note (Survey)
+
+        $p2 = JsPath $reSaved
+        Invoke-AiScript @"
 var f = new File("$p2");
 var o = new IllustratorSaveOptions();
 o.compatibility = Compatibility.ILLUSTRATOR24;
 o.pdfCompatible = true;
 app.activeDocument.saveAs(f, o);
 "@ | Out-Null
+        Note ''
+        Note ("re-saved without the plugin to {0} ({1:N0} bytes)" -f $reSaved, (Get-Item $reSaved).Length)
+        Check 'the document can be re-saved without the plugin' (Test-Path $reSaved) ("{0:N0} bytes" -f (Get-Item $reSaved).Length)
+    }
     Note ''
-    Note ("re-saved without the plugin to {0} ({1:N0} bytes)" -f $reSaved, (Get-Item $reSaved).Length)
-    Check 'the document can be re-saved without the plugin' (Test-Path $reSaved) ("{0:N0} bytes" -f (Get-Item $reSaved).Length)
-}
-Note ''
 
-# Arm A of the crash experiment: the plugin is uninstalled right now, which is
-# the state that arm needs, and arranging it again later would mean asking for
-# administrator rights twice more.
-$armAComplete = $false
-try {
+    # Arm A of the crash experiment: the plugin is uninstalled right now, which is
+    # the state that arm needs, and arranging it again later would mean asking for
+    # administrator rights twice more.
     if ($CrashTrials -gt 0) {
         Note ("=== Crash experiment, arm A: {0} trials of up to {1} document cycles, plugin absent ===" -f $CrashTrials, $CrashCycles)
         $armA = New-Object Collections.Generic.List[string]
@@ -211,7 +213,7 @@ try {
         $build = 'var d = app.documents.add(DocumentColorSpace.RGB, 600, 600); d.rulerOrigin=[0,0]; var r = d.pathItems.rectangle(500,100,200,120); r.filled = true; r.stroked = false; app.executeMenuCommand("deselectall"); r.selected = true; "built";'
         for ($t = 1; $t -le $CrashTrials; $t++) {
             Stop-Ai | Out-Null
-            if (Get-Process Illustrator -ErrorAction SilentlyContinue) { Stop-Process -Name Illustrator -Force; Start-Sleep -Seconds 2 }
+            if (Get-AiProcess) { Get-AiProcess | Stop-Process -Force; Start-Sleep -Seconds 2 }
             Start-Ai | Out-Null
             Invoke-AiScript 'app.userInteractionLevel = UserInteractionLevel.DONTDISPLAYALERTS; while (app.documents.length > 0) { app.documents[0].close(SaveOptions.DONOTSAVECHANGES); } "ready";' | Out-Null
             $done = $CrashCycles
@@ -222,7 +224,7 @@ try {
                 }
                 catch { $done = $i; break }
             }
-            # Get-Process hands back an array as soon as two Illustrators are alive,
+            # Get-AiProcess hands back an array as soon as two Illustrators are alive,
             # and an array cannot be divided, so this threw op_Division and took the
             # whole arm down with it. Two at once is not hypothetical here: a trial
             # that kills the host can leave the dying process behind while the next
@@ -230,7 +232,7 @@ try {
             # running, and say so when the count is not one, because a second
             # Illustrator is itself worth seeing in the evidence.
             $peak = 0
-            $procs = @(Get-Process Illustrator -ErrorAction SilentlyContinue)
+            $procs = @(Get-AiProcess)
             if ($procs.Count -gt 0) {
                 $peak = [int] (($procs | Measure-Object -Property PeakWorkingSet64 -Maximum).Maximum / 1MB)
             }
@@ -243,11 +245,11 @@ try {
         [System.IO.File]::WriteAllLines($CrashLogPath, $armA)
         Note ("arm A written to {0}" -f $CrashLogPath)
         Note ''
-        $armAComplete = $true
     }
+    $phase2Complete = $true
 }
 finally {
-    if ($CrashTrials -gt 0 -and -not $armAComplete) {
+    if (-not $phase2Complete) {
         # Everything above runs with the plugin out of the folder, and an
         # exception escaping here used to skip phase 3 -- the only thing that
         # puts it back. The run then carried on into the next probe, which
@@ -256,14 +258,15 @@ finally {
         # composition" before anybody noticed. Losing an arm costs an
         # afternoon; shipping evidence from a host without the plugin costs
         # the release its meaning.
-        Note 'Arm A did not finish. Putting the plugin back before anything else runs.'
+        Note 'Phase 2 did not finish. Putting the plugin back before anything else runs.'
         try { Stop-Ai | Out-Null } catch { }
+        if (Get-AiProcess) { Get-AiProcess | Stop-Process -Force; Start-Sleep -Seconds 2 }
         & $install | Out-Null
-        Start-Ai | Out-Null
         $where = Get-AiAdditionalPluginFolder
         if ($where) {
             Note ("plugin restored: {0}" -f (Test-Path (Join-Path $where "LiveShear.aip")))
         }
+        Start-Ai | Out-Null
     }
 }
 

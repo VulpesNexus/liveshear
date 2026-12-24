@@ -224,7 +224,7 @@ namespace
                 {
                     ai::UnicodeString v;
                     sAIDictionary->GetUnicodeStringEntry(dict, key, v);
-                    out << "\"" << v.as_Platform() << "\"";
+                    out << "\"" << v.as_UTF8() << "\"";
                     break;
                 }
                 case DictType:
@@ -331,8 +331,8 @@ namespace
         one group and it hands back the layer's own group, that group, and every
         path inside it. Applying an effect to all of those would put it on the
         children rather than on the group the user selected, which is not what
-        the Appearance panel does. kArtSelectedTopLevelGroups matches only fully
-        selected top-level objects, which is the right set. */
+        the Appearance panel does. None of the ready-made specifications gives
+        the right set; see below. */
     ASErr SelectedTopLevelArt(AIArtHandle*** store, ai::int32* count)
     {
         // None of the ready-made matching specifications does what is wanted
@@ -632,7 +632,7 @@ std::string DumpSelectionAppearance()
             out << "  visible bounds: l=" << Real(b.left) << " t=" << Real(b.top)
                 << " r=" << Real(b.right) << " b=" << Real(b.bottom) << "\n";
         AIRealRect g = { 0, 0, 0, 0 };
-        if (!sAIArt->GetArtTransformBounds(art, nullptr, kControlBounds | kNoExtendedBounds, &g))
+        if (shear::BoundsByRoute(art, shear::kBoundsHost, &g))
             out << "  geometric bounds: l=" << Real(g.left) << " t=" << Real(g.top)
                 << " r=" << Real(g.right) << " b=" << Real(g.bottom) << "\n";
 
@@ -673,7 +673,7 @@ std::string DumpSelectionGeometry()
             out << "  visible bounds: " << Real(b.left) << " " << Real(b.top) << " "
                 << Real(b.right) << " " << Real(b.bottom) << "\n";
         AIRealRect g = { 0, 0, 0, 0 };
-        if (!sAIArt->GetArtTransformBounds(art, nullptr, kControlBounds | kNoExtendedBounds, &g))
+        if (shear::BoundsByRoute(art, shear::kBoundsHost, &g))
             out << "  geometric bounds: " << Real(g.left) << " " << Real(g.top) << " "
                 << Real(g.right) << " " << Real(g.bottom) << "\n";
 

@@ -159,7 +159,7 @@ Check 'the working tree was clean when it was built' ($dirty.Count -eq 0) (Forma
 # Illustrator's own executable too, though, so a machine that can start
 # Illustrator already has them and the plugin adds nothing to install.
 if (Test-Path $dumpbin) {
-    $hostExe = 'C:\Program Files\Adobe\Adobe Illustrator 2026\Support Files\Contents\Windows\Illustrator.exe'
+    $hostExe = $script:AiExe
     $ours = @((& $dumpbin /dependents $binary) -match '^\s+\S+\.dll\s*$' | ForEach-Object { $_.Trim() })
     Note ''
     Note ("Depends on: {0}" -f ($ours -join ', '))

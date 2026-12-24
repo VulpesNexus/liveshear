@@ -71,7 +71,7 @@ Tracing is off when the variable is unset, which is the normal case.
 
 ## Running the tests
 
-Six of them need no Illustrator at all. *probe-build.ps1* rebuilds both configurations from clean and inspects the binary; *run-mathtest.ps1* compiles the arithmetic under the effect against a handful of stub types and checks it against brute-force sampling; *test-solvers.py* checks the scripts that turn measurements into verdicts; *probe-about-placement.ps1* checks where the About window opens, with a plain window standing in for the host; *test-sideload.ps1* checks the edit *sideload.ps1* makes to the preferences; and *test-helpers.ps1* checks the search for build-machine paths in the binary.
+Six of them need no Illustrator at all. *probe-build.ps1* rebuilds both configurations from clean and inspects the binary; *run-mathtest.ps1* compiles the arithmetic under the effect against a handful of stub types and checks it against brute-force sampling; *test-solvers.py* checks the scripts that turn measurements into verdicts; *probe-about-placement.ps1* checks where the About window opens, with a plain window standing in for the host; *test-sideload.ps1* checks the edit *sideload.ps1* makes to the preferences; and *test-helpers.ps1* checks the search for build-machine paths in the binary, and that the tools act only on the Illustrator they drive.
 
 ```powershell
 .\tools\probe-build.ps1          # warnings, identity, linkage, embedded paths
@@ -79,12 +79,12 @@ Six of them need no Illustrator at all. *probe-build.ps1* rebuilds both configur
 python .\tools\test-solvers.py   # the scripts that judge
 .\tools\probe-about-placement.ps1   # where the About window opens
 .\tools\test-sideload.ps1        # the preferences edit sideload.ps1 makes
-.\tools\test-helpers.ps1         # finding a path inside a binary
+.\tools\test-helpers.ps1         # paths inside a binary, and which Illustrator is driven
 ```
 
 The arithmetic test exists because the effect measures paths itself, from their Bézier segments, before it asks the host anything, so an error there would move the reference point of every path. Here it is checked against brute-force sampling.
 
-The rest of the suite drives a real Illustrator over COM; there is no mock. Start Illustrator, then:
+The rest of the suite drives a real Illustrator over COM; there is no mock. It drives Illustrator 2026, or Illustrator 2027 when the environment variable `AI_GENERATION` is `31`, and it quits and restarts that version without saving, so save your work there first. A session of the other version is never quit or ended: while one is open, the tools do not start Illustrator, and a tool that has to restart it stops with a message. Start Illustrator, then:
 
 ```powershell
 .\tools\probe-release.ps1        # every art type against the native shear command

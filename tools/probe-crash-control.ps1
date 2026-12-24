@@ -19,6 +19,8 @@ param(
 
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'ai.ps1')
+# Before the plugin is taken out, not after.
+Assert-NoOtherAi
 
 $repo = Split-Path -Parent $PSScriptRoot
 $install = Join-Path $PSScriptRoot 'install.ps1'

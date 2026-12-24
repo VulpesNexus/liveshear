@@ -62,6 +62,7 @@ $ErrorActionPreference = 'Continue'
 # on anything to do with the measurements.
 $env:PYTHONIOENCODING = 'utf-8'
 . (Join-Path $PSScriptRoot 'ai.ps1')
+Assert-NoOtherAi
 
 $repo = Split-Path -Parent $PSScriptRoot
 $evidence = Join-Path $repo 'docs\evidence'
@@ -81,7 +82,7 @@ function Restart-IfHostDied([string] $message) {
     # Not conditional on the process having gone. A process that is still
     # listed but no longer answering COM is the same problem from here, and
     # waiting for it to disappear on its own loses the rest of the run.
-    $lingering = Get-Process Illustrator -ErrorAction SilentlyContinue
+    $lingering = Get-AiProcess
     if ($lingering) {
         Write-Output 'Illustrator is still listed but not answering; ending it.'
         $lingering | Stop-Process -Force -ErrorAction SilentlyContinue
@@ -110,7 +111,7 @@ function Restart-IfHostDied([string] $message) {
 # result that depends on how much work preceded it is not a measurement.
 function Reset-Host {
     try { Stop-Ai | Out-Null } catch { }
-    $lingering = Get-Process Illustrator -ErrorAction SilentlyContinue
+    $lingering = Get-AiProcess
     if ($lingering) { $lingering | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep -Seconds 3 }
     try { Start-Ai | Out-Null }
     catch {
@@ -118,7 +119,7 @@ function Reset-Host {
         # answer a script at all. Waiting longer does not help; ending it and
         # starting again does.
         Write-Output 'Illustrator came up but would not run a script. Ending it and starting again.'
-        Get-Process Illustrator -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+        Get-AiProcess | Stop-Process -Force -ErrorAction SilentlyContinue
         Start-Sleep -Seconds 5
         Start-Ai | Out-Null
     }
@@ -154,6 +155,12 @@ function Run([string] $name, [scriptblock] $body, [switch] $NeedsHost) {
     Write-Output ''
     Write-Output ('=== {0} ===' -f $name)
     $sw = [Diagnostics.Stopwatch]::StartNew()
+    # Another version opened by hand since the run began ends the run here:
+    # every probe left would otherwise wait for a host that may not start.
+    if ($NeedsHost) {
+        try { Assert-NoOtherAi }
+        catch { throw ("{0} -From '{1}' resumes the suite where it stopped." -f $_.Exception.Message, $name) }
+    }
     if ($NeedsHost -and -not $SameHost) {
         try { Reset-Host }
         catch { Write-Output ('could not give this probe a fresh Illustrator: ' + $_.Exception.Message) }
@@ -197,7 +204,7 @@ function Run([string] $name, [scriptblock] $body, [switch] $NeedsHost) {
 # Not Get-AiApp: that returns as soon as the application registers itself, which
 # is well before it will run a script, and the first probe then dies on an RPC
 # error that looks like a crash.
-if (-not (Get-Process Illustrator -ErrorAction SilentlyContinue)) { Start-Ai | Out-Null }
+if (-not (Get-AiProcess)) { Start-Ai | Out-Null }
 if (-not (Wait-AiReady)) { throw 'Illustrator is not answering; start it and try again.' }
 
 # The plugin reads LIVESHEAR_LOG out of Illustrator's own environment. Setting
@@ -270,7 +277,7 @@ if (-not $SkipSlow) {
 }
 if ($null -ne $savedDialogMemory) {
     try {
-        if (-not (Get-Process Illustrator -ErrorAction SilentlyContinue)) { Start-Ai | Out-Null }
+        if (-not (Get-AiProcess)) { Start-Ai | Out-Null }
         $restored = Restore-ShearDialogMemory $savedDialogMemory
         Write-Output ('Dialog memory put back: Preview {0}' -f $(if ($restored.Preview) { 'ticked' } else { 'unticked' }))
     }

@@ -140,7 +140,7 @@ Js 'LS.clear();' | Out-Null
 $build = Measure-Command {
     Invoke-AiScript ("var d = LS.doc(); for (var i = 0; i < $BulkObjects; i++) { var r = LS.paint(LS.rect(20 + (i % 25) * 22, 700 - Math.floor(i / 25) * 22, 18, 14), 0); d.selection = null; r.selected = true; LS.shear(10 + (i % 40), (i % 7) * 15); } app.redraw(); 'built';") | Out-Null
 }
-$memAfterBuild = [int]((Get-Process Illustrator).WorkingSet64 / 1MB)
+$memAfterBuild = [int]((Get-AiProcess).WorkingSet64 / 1MB)
 $redraw = Measure-Command { Invoke-AiScript 'app.redraw();' | Out-Null }
 
 $bulkFile = Join-Path ([IO.Path]::GetTempPath()) 'liveshear-bulk.ai'
@@ -149,7 +149,7 @@ $save = Measure-Command { Invoke-AiScript "app.activeDocument.saveAs(new File('$
 Invoke-AiScript 'app.activeDocument.close(SaveOptions.SAVECHANGES); "closed";' | Out-Null
 $open = Measure-Command { Invoke-AiScript "app.open(new File('$jsBulk')); app.redraw(); 'opened';" | Out-Null }
 $count = Js 'var d = app.activeDocument; d.pathItems.length;'
-$memAfterOpen = [int]((Get-Process Illustrator).WorkingSet64 / 1MB)
+$memAfterOpen = [int]((Get-AiProcess).WorkingSet64 / 1MB)
 $size = if (Test-Path $bulkFile) { (Get-Item $bulkFile).Length } else { 0 }
 
 Note ("build {0:F0} ms   redraw {1:F0} ms   save {2:F0} ms   reopen {3:F0} ms   {4} paths   {5} bytes" -f $build.TotalMilliseconds, $redraw.TotalMilliseconds, $save.TotalMilliseconds, $open.TotalMilliseconds, $count, $size)

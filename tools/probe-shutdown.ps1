@@ -126,12 +126,12 @@ foreach ($case in $cases) {
     $sw = [Diagnostics.Stopwatch]::StartNew()
     try { Stop-Ai | Out-Null } catch { }
     $deadline = (Get-Date).AddSeconds($QuitTimeoutSeconds)
-    while ((Get-Process Illustrator -ErrorAction SilentlyContinue) -and (Get-Date) -lt $deadline) {
+    while ((Get-AiProcess) -and (Get-Date) -lt $deadline) {
         Start-Sleep -Milliseconds 500
     }
     $sw.Stop()
-    $stillRunning = [bool] (Get-Process Illustrator -ErrorAction SilentlyContinue)
-    if ($stillRunning) { Stop-Process -Name Illustrator -Force; Start-Sleep -Seconds 2 }
+    $stillRunning = [bool] (Get-AiProcess)
+    if ($stillRunning) { Get-AiProcess | Stop-Process -Force; Start-Sleep -Seconds 2 }
     Start-Sleep -Seconds 2
     $crash = Get-NewCrashRecords $since
 

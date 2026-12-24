@@ -38,6 +38,8 @@ param(
 
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'ai.ps1')
+# Before the plugin is taken out, not after.
+Assert-NoOtherAi
 
 $repo = Split-Path -Parent $PSScriptRoot
 $install = Join-Path $PSScriptRoot 'install.ps1'
@@ -73,17 +75,17 @@ function Get-PeakMemoryMB {
     # More than one process can answer to the name for a moment while one is
     # starting and another is on its way out, so take the largest rather than
     # dividing an array.
-    $all = @(Get-Process Illustrator -ErrorAction SilentlyContinue)
+    $all = @(Get-AiProcess)
     if ($all.Count -eq 0) { return 0 }
     return [int](($all | Measure-Object -Property PeakWorkingSet64 -Maximum).Maximum / 1MB)
 }
 
 function Wait-ForExit([int] $Seconds = 30) {
     $deadline = (Get-Date).AddSeconds($Seconds)
-    while (@(Get-Process Illustrator -ErrorAction SilentlyContinue).Count -gt 0 -and (Get-Date) -lt $deadline) {
+    while (@(Get-AiProcess).Count -gt 0 -and (Get-Date) -lt $deadline) {
         Start-Sleep -Milliseconds 500
     }
-    foreach ($p in @(Get-Process Illustrator -ErrorAction SilentlyContinue)) {
+    foreach ($p in @(Get-AiProcess)) {
         try { Stop-Process -Id $p.Id -Force } catch { }
     }
     Start-Sleep -Seconds 2

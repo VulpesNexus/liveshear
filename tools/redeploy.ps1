@@ -22,6 +22,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'ai.ps1')
+Assert-NoOtherAi
 
 if (-not $SkipBuild) {
     & (Join-Path $PSScriptRoot 'build.ps1') -Configuration $Configuration -SdkRoot $SdkRoot | Out-Null
@@ -29,8 +30,8 @@ if (-not $SkipBuild) {
 }
 
 try { Stop-Ai | Out-Null } catch { }
-if (Get-Process Illustrator -ErrorAction SilentlyContinue) {
-    Stop-Process -Name Illustrator -Force
+if (Get-AiProcess) {
+    Get-AiProcess | Stop-Process -Force
     Start-Sleep -Seconds 2
 }
 Write-Output 'Illustrator stopped.'
