@@ -23,8 +23,7 @@ param(
     [string] $Configuration = 'Release',
     [string] $PluginFolder,
     # Which Illustrator, when -PluginFolder is not given: the one the other
-    # tools drive, which is 2026 unless AI_GENERATION says otherwise. The same
-    # build loads in both.
+    # tools drive, which is 2026 unless AI_GENERATION says otherwise.
     [ValidateSet(2026, 2027)]
     [int] $Year = $(if ($env:AI_GENERATION) { 1996 + [int] $env:AI_GENERATION } else { 2026 }),
     # The build that build.ps1 -Year made for that Illustrator, rather than the

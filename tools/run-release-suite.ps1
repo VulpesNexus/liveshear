@@ -48,9 +48,9 @@ param(
     # identical source -- and then the artifact that was tested is not the
     # artifact that gets packed.
     #
-    # For a release: commit, run probe-build.ps1 once to rebuild and record the
-    # commit and hash, install that binary, run this suite with
-    # -SkipBuildProbe, and pack with make-release.ps1 -SkipBuild.
+    # For a release: commit, run probe-build.ps1 once for each year to rebuild
+    # and record the commit and hash, install that binary, run this suite with
+    # -SkipBuildProbe, and pack with make-release.ps1.
     [switch] $SkipBuildProbe
 )
 

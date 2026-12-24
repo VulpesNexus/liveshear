@@ -13,8 +13,8 @@
     looks for, and that it contains no absolute path from the build machine.
 
     With -Year, it does the same for the edition of that year, in the folder
-    build.ps1 -Year uses, and writes its record beside that build instead of
-    into docs\evidence, whose record is the one of the published build.
+    build.ps1 -Year uses, and writes its record where that edition's results
+    go: docs\evidence for 2026, docs\evidence\2027 for 2027.
 #>
 [CmdletBinding()]
 param(
@@ -29,7 +29,7 @@ $ErrorActionPreference = 'Stop'
 
 $repo = Split-Path -Parent $PSScriptRoot
 $edition = if ($Year) { "$Year\" } else { '' }
-if (-not $OutPath) { $OutPath = Join-Path $repo $(if ($Year) { "build\$Year\build.txt" } else { 'docs\evidence\build.txt' }) }
+if (-not $OutPath) { $OutPath = Join-Path $(if ($Year) { Get-EvidenceFolder $Year } else { Get-EvidenceFolder }) 'build.txt' }
 $null = New-Item -ItemType Directory -Force -Path (Split-Path -Parent $OutPath)
 if (-not $SdkRoot) { throw 'Set AI_SDK_ROOT, or pass -SdkRoot, to point at your copy of the Adobe Illustrator 2026 SDK, or of the 2027 one for -Year 2027.' }
 if ($Year) { Assert-AiSdkYear $SdkRoot $Year }
@@ -78,7 +78,9 @@ Note ("SDK:       Adobe Illustrator {0} SDK" -f $(if ($Year) { $Year } else { 20
 # Which source this artifact came from. A release report that cannot say that
 # describes a binary nobody can identify again.
 $commit = (& git -C $repo rev-parse HEAD 2>$null)
-$dirty = @(& git -C $repo status --porcelain 2>$null)
+# The results of the probes are left out: nothing is built from them, and the
+# record of the edition probed first is already one of them.
+$dirty = @(& git -C $repo status --porcelain -- . ':(exclude)docs/evidence' 2>$null)
 if ($commit) {
     Note ("Commit:    {0}{1}" -f $commit.Trim(), $(if ($dirty.Count) { ' (working tree not clean)' } else { '' }))
 }

@@ -32,9 +32,9 @@ The build writes *build\Release\LiveShear.aip*.
 .\tools\build.ps1 -Year 2027 -SdkRoot "<path to>\Adobe Illustrator 2027 SDK"
 ```
 
-The two go to *build\2026\Release* and *build\2027\Release*, so neither replaces the other or the build of the plain command. The script reads the year from the SDK's own headers and refuses an SDK of another year. *probe-build.ps1* takes the same `-Year` and `-SdkRoot`; it then writes its record beside that build, not into *docs/evidence*. `install.ps1 -Year 2027 -Edition` installs the edition; without `-Edition`, it installs *build\Release*.
+The two go to *build\2026\Release* and *build\2027\Release*, so neither replaces the other or the build of the plain command. The script reads the year from the SDK's own headers and refuses an SDK of another year. *probe-build.ps1* takes the same `-Year` and `-SdkRoot`. `install.ps1 -Year 2027 -Edition` installs the edition; without `-Edition`, it installs *build\Release*.
 
-Both editions are compiled from the same source and carry the same version number.
+Both editions are the same program, compiled from the same source with the same version number. The results of the 2026 edition are in *docs/evidence* and those of the 2027 edition in *docs/evidence/2027*; the tools choose the folder by the Illustrator they drive.
 
 ## What the project settings are for
 
@@ -162,8 +162,14 @@ So:
 
 ```powershell
 git commit ...                                   # a clean tree first
-.\tools\probe-build.ps1                          # rebuild, record the commit and the hash
-.\tools\install.ps1                              # install that exact file
+.\tools\probe-build.ps1 -Year 2026 -SdkRoot "<path to>\Adobe Illustrator 2026 SDK"   # rebuild, record the commit and the hash
+.\tools\probe-build.ps1 -Year 2027 -SdkRoot "<path to>\Adobe Illustrator 2027 SDK"
+```
+
+Then test each edition in its own Illustrator, with the other one closed. For Illustrator 2027, set `$env:AI_GENERATION = '31'` first, and give *make-test-matrix.py* the folder *docs\evidence\2027* and the file *docs\RELEASE_TEST_MATRIX_2027.md*:
+
+```powershell
+.\tools\install.ps1 -Edition                     # install that exact file
 $env:LIVESHEAR_LOG = "$env:TEMP\liveshear.log"   # the blend and dialog probes read it
 .\tools\run-release-suite.ps1 -SkipBuildProbe    # test it without rebuilding it
 .\tools\probe-effect-matrix.ps1                  # the four probes the suite leaves out
@@ -173,12 +179,17 @@ $job = Start-Job -FilePath .\tools\dismiss-warnings.ps1 -ArgumentList 12
 .\tools\probe-missing-plugin.ps1
 Receive-Job $job -Wait
 python .\tools\make-test-matrix.py docs\evidence docs\RELEASE_TEST_MATRIX.md
-.\tools\make-release.ps1 -SkipBuild              # pack the file that was tested
 ```
 
-*make-release.ps1* refuses any evidence file older than the build record, and the suite does not run those four probes. If Illustrator dies during the effect matrix, run it in groups with `-Case`, each in a fresh Illustrator, and join the rows under one header.
+And pack both:
 
-What ties the artifact to the source is *tools/probe-build.ps1* recording the commit it built at and whether the working tree was clean, in [evidence/build.txt](evidence/build.txt), alongside the hash of what came out. Everything after that step uses that same file.
+```powershell
+.\tools\make-release.ps1                         # one archive for each Illustrator, from the files that were tested
+```
+
+*make-release.ps1* builds nothing. It refuses a plugin that is missing or is not the one its own year's build record names, any evidence file older than that record, and any text that still has a `[PENDING` note where a result belongs. The suite does not run those four probes. If Illustrator dies during the effect matrix, run it in groups with `-Case`, each in a fresh Illustrator, and join the rows under one header.
+
+What ties the artifact to the source is *tools/probe-build.ps1* recording the commit it built at and whether the working tree was clean, in *evidence/build.txt* and *evidence/2027/build.txt*, alongside the hash of what came out. Everything after that step uses that same file.
 
 Before committing, both gates of the development workspace, which are kept outside this repository:
 
