@@ -240,48 +240,55 @@ try {
 }
 catch { Write-Output ('could not read what the dialog remembers, so it will not be put back: ' + $_.Exception.Message) }
 
-Run 'solvers'     { python (Join-Path $PSScriptRoot 'test-solvers.py') (Join-Path $evidence 'solvers.tsv') }
-if (-not $SkipBuildProbe) { Run 'built artifact' { & (Join-Path $PSScriptRoot 'probe-build.ps1') } }
-elseif (-not $script:skipping) { Write-Output ''; Write-Output '=== built artifact ==='; Write-Output 'skipped, so the binary under test stays the one that was installed' }
-Run 'arithmetic'  { & (Join-Path $PSScriptRoot 'run-mathtest.ps1') }
-Run 'anchor'      { & (Join-Path $PSScriptRoot 'probe-anchor.ps1') } -NeedsHost
-Run 'anchor verdicts' { python (Join-Path $PSScriptRoot 'solve-anchor.py') (Join-Path $evidence 'anchor.tsv') }
-Run 'anchor by artwork' { & (Join-Path $PSScriptRoot 'probe-artwork-anchor.ps1') } -NeedsHost
-Run 'bounds flags' { & (Join-Path $PSScriptRoot 'probe-bounds-flags.ps1') } -NeedsHost
-Run 'release matrix' { & (Join-Path $PSScriptRoot 'probe-release.ps1') } -NeedsHost
-Run 'matrix verdicts' { python (Join-Path $PSScriptRoot 'solve-release.py') (Join-Path $evidence 'release-matrix.tsv') }
-Run 'appearance'  { & (Join-Path $PSScriptRoot 'probe-appearance.ps1') } -NeedsHost
-Run 'persistence' { & (Join-Path $PSScriptRoot 'probe-persistence.ps1') } -NeedsHost
-Run 'export'      { & (Join-Path $PSScriptRoot 'probe-export.ps1') } -NeedsHost
-Run 'fills'       { & (Join-Path $PSScriptRoot 'probe-fills.ps1') } -NeedsHost
-Run 'limits'      { & (Join-Path $PSScriptRoot 'probe-limits.ps1') } -NeedsHost
-Run 'schema'      { & (Join-Path $PSScriptRoot 'probe-schema.ps1') } -NeedsHost
-Run 'blend'       { & (Join-Path $PSScriptRoot 'probe-blend.ps1') -TracePath $TracePath } -NeedsHost
-Run 'generated art' { & (Join-Path $PSScriptRoot 'probe-generated-art.ps1') } -NeedsHost
-Run 'everyday use' { & (Join-Path $PSScriptRoot 'probe-everyday.ps1') } -NeedsHost
-Run 'dialog'      { & (Join-Path $PSScriptRoot 'probe-dialog.ps1') -TracePath $TracePath } -NeedsHost
-# Everything above applies the effect through the script bridge, which never
-# touches a menu. This is the only probe that picks the menu item.
-Run 'menu'        { & (Join-Path $PSScriptRoot 'probe-menu.ps1') } -NeedsHost
-Run 'undo'        { & (Join-Path $PSScriptRoot 'probe-undo.ps1') } -NeedsHost
-Run 'preview mode' { & (Join-Path $PSScriptRoot 'probe-gpu.ps1') } -NeedsHost
-if (-not $SkipSlow) {
-    Run 'stability' { & (Join-Path $PSScriptRoot 'probe-stability.ps1') } -NeedsHost
-    # Illustrator applies its interface brightness only at startup, so proving
-    # the dialog follows it costs a restart per setting and one more to put
-    # the machine back.
-    Run 'theme'     { & (Join-Path $PSScriptRoot 'probe-theme.ps1') } -NeedsHost
-    # Shutdown restarts Illustrator four times, which is the other thing a
-    # quick pass has no patience for.
-    Run 'shutdown' { & (Join-Path $PSScriptRoot 'probe-shutdown.ps1') }
-}
-if ($null -ne $savedDialogMemory) {
-    try {
-        if (-not (Get-AiProcess)) { Start-Ai | Out-Null }
-        $restored = Restore-ShearDialogMemory $savedDialogMemory
-        Write-Output ('Dialog memory put back: Preview {0}' -f $(if ($restored.Preview) { 'ticked' } else { 'unticked' }))
+# In a finally block, because Run ends the suite when another Illustrator is
+# opened during it, and a run resumed with -From would take the ticked box and
+# the test's angles for the person's own.
+try {
+    Run 'solvers'     { python (Join-Path $PSScriptRoot 'test-solvers.py') (Join-Path $evidence 'solvers.tsv') }
+    if (-not $SkipBuildProbe) { Run 'built artifact' { & (Join-Path $PSScriptRoot 'probe-build.ps1') } }
+    elseif (-not $script:skipping) { Write-Output ''; Write-Output '=== built artifact ==='; Write-Output 'skipped, so the binary under test stays the one that was installed' }
+    Run 'arithmetic'  { & (Join-Path $PSScriptRoot 'run-mathtest.ps1') }
+    Run 'anchor'      { & (Join-Path $PSScriptRoot 'probe-anchor.ps1') } -NeedsHost
+    Run 'anchor verdicts' { python (Join-Path $PSScriptRoot 'solve-anchor.py') (Join-Path $evidence 'anchor.tsv') }
+    Run 'anchor by artwork' { & (Join-Path $PSScriptRoot 'probe-artwork-anchor.ps1') } -NeedsHost
+    Run 'bounds flags' { & (Join-Path $PSScriptRoot 'probe-bounds-flags.ps1') } -NeedsHost
+    Run 'release matrix' { & (Join-Path $PSScriptRoot 'probe-release.ps1') } -NeedsHost
+    Run 'matrix verdicts' { python (Join-Path $PSScriptRoot 'solve-release.py') (Join-Path $evidence 'release-matrix.tsv') }
+    Run 'appearance'  { & (Join-Path $PSScriptRoot 'probe-appearance.ps1') } -NeedsHost
+    Run 'persistence' { & (Join-Path $PSScriptRoot 'probe-persistence.ps1') } -NeedsHost
+    Run 'export'      { & (Join-Path $PSScriptRoot 'probe-export.ps1') } -NeedsHost
+    Run 'fills'       { & (Join-Path $PSScriptRoot 'probe-fills.ps1') } -NeedsHost
+    Run 'limits'      { & (Join-Path $PSScriptRoot 'probe-limits.ps1') } -NeedsHost
+    Run 'schema'      { & (Join-Path $PSScriptRoot 'probe-schema.ps1') } -NeedsHost
+    Run 'blend'       { & (Join-Path $PSScriptRoot 'probe-blend.ps1') -TracePath $TracePath } -NeedsHost
+    Run 'generated art' { & (Join-Path $PSScriptRoot 'probe-generated-art.ps1') } -NeedsHost
+    Run 'everyday use' { & (Join-Path $PSScriptRoot 'probe-everyday.ps1') } -NeedsHost
+    Run 'dialog'      { & (Join-Path $PSScriptRoot 'probe-dialog.ps1') -TracePath $TracePath } -NeedsHost
+    # Everything above applies the effect through the script bridge, which never
+    # touches a menu. This is the only probe that picks the menu item.
+    Run 'menu'        { & (Join-Path $PSScriptRoot 'probe-menu.ps1') } -NeedsHost
+    Run 'undo'        { & (Join-Path $PSScriptRoot 'probe-undo.ps1') } -NeedsHost
+    Run 'preview mode' { & (Join-Path $PSScriptRoot 'probe-gpu.ps1') } -NeedsHost
+    if (-not $SkipSlow) {
+        Run 'stability' { & (Join-Path $PSScriptRoot 'probe-stability.ps1') } -NeedsHost
+        # Illustrator applies its interface brightness only at startup, so proving
+        # the dialog follows it costs a restart per setting and one more to put
+        # the machine back.
+        Run 'theme'     { & (Join-Path $PSScriptRoot 'probe-theme.ps1') } -NeedsHost
+        # Shutdown restarts Illustrator four times, which is the other thing a
+        # quick pass has no patience for.
+        Run 'shutdown' { & (Join-Path $PSScriptRoot 'probe-shutdown.ps1') }
     }
-    catch { Write-Output ('could NOT put back the dialog''s Preview setting; it may be left ticked: ' + $_.Exception.Message) }
+}
+finally {
+    if ($null -ne $savedDialogMemory) {
+        try {
+            if (-not (Get-AiProcess)) { Start-Ai | Out-Null }
+            $restored = Restore-ShearDialogMemory $savedDialogMemory
+            Write-Output ('Dialog memory put back: Preview {0}' -f $(if ($restored.Preview) { 'ticked' } else { 'unticked' }))
+        }
+        catch { Write-Output ('could NOT put back the dialog''s Preview setting; it may be left ticked: ' + $_.Exception.Message) }
+    }
 }
 
 Run 'test matrix' { python (Join-Path $PSScriptRoot 'make-test-matrix.py') $evidence (Join-Path $repo 'docs\RELEASE_TEST_MATRIX.md') }
