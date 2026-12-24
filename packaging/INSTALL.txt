@@ -42,6 +42,10 @@ INSTALL
   its own means pointing the preference at the newest one silently stops the
   rest from loading. Everything in the one folder loads.
 
+  Install only one copy per Illustrator. The same file in both Illustrator's
+  own Plug-ins folder and the additional folder makes Illustrator ignore the
+  additional folder entirely, with every other plugin in it.
+
 
 DID IT WORK
 

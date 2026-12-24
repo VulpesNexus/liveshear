@@ -1,5 +1,9 @@
 # Release notes
 
+## Unreleased
+
+**The script that sets the plugin folder leaves the other preferences alone.** *tools/sideload.ps1* could delete Illustrator preferences stored after that setting, in one sequence: *-Restore* on a machine where the setting had never been used, then a new folder before Illustrator had been opened and closed again. It no longer can. The copy of the preferences that the script makes before its first change is in `%LOCALAPPDATA%\LiveShear`. The plugin is not affected.
+
 ## 0.1.3
 
 **The dialog and the About window look like Illustrator's.** Their text is in *Adobe Clean UX*, the typeface Illustrator's own dialogs use, read from Illustrator itself at run time rather than installed, and their buttons are drawn the way Illustrator draws them: fully rounded, with the default one filled in the accent color. When that typeface or Direct2D cannot be loaded, they fall back to *Segoe UI* and flat buttons, as before.
