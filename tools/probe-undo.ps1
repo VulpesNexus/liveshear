@@ -73,7 +73,7 @@ $sheared = Bounds
 Check 'applying the effect changes the artwork' ($plain -ne $sheared) "$plain then $sheared"
 
 $steps = Undo-Until $plain
-Check 'one undo removes a freshly applied effect' ($steps -eq 1) ("took {0} undo steps" -f $steps)
+Check 'one undo removes a freshly applied effect' ($steps -eq 1) ("took {0}" -f (Format-Count $steps 'undo step' 'undo steps'))
 
 Js 'app.redo(); app.redraw(); LS.target = app.activeDocument.pageItems[0];' | Out-Null
 Check 'redo puts it back' ((Bounds) -eq $sheared) ("after redo " + (Bounds) + ", wanted " + $sheared)
@@ -95,10 +95,10 @@ $edited = Bounds
 Check 'editing the angle changes the artwork' ($edited -ne $sheared) "$sheared then $edited"
 
 $steps = Undo-Until $sheared
-Note ("    a parameter edit made through the script bridge cost {0} undo steps" -f $steps)
+Note ("    a parameter edit made through the script bridge cost {0}" -f (Format-Count $steps 'undo step' 'undo steps'))
 $itemsLeft = [int] (Js 'app.activeDocument.pageItems.length;')
 Check 'undo after a bridge parameter edit leaves the document coherent' ($itemsLeft -ge 1) `
-    ("the document still holds {0} object(s) after undoing" -f $itemsLeft)
+    ("the document still holds {0} after undoing" -f (Format-Count $itemsLeft 'object' 'objects'))
 
 # ---- a whole dialog session -------------------------------------------
 # The dialog previews by rewriting the parameters and asking Illustrator to
@@ -168,8 +168,8 @@ $afterDialog = Bounds
 Check 'the dialog session committed the last slider position' ($afterDialog -ne $beforeDialog) "$beforeDialog then $afterDialog"
 
 $steps = Undo-Until $beforeDialog
-Check 'one drag through six positions costs a handful of undo steps' (($steps -ge 1) -and ($steps -le 8)) ("took {0} undo steps to get back to the state before the dialog opened" -f $steps)
-Note ("    a drag through six slider positions cost {0} undo steps" -f $steps)
+Check 'one drag through six positions costs a handful of undo steps' (($steps -ge 1) -and ($steps -le 8)) ("took {0} to get back to the state before the dialog opened" -f (Format-Count $steps 'undo step' 'undo steps'))
+Note ("    a drag through six slider positions cost {0}" -f (Format-Count $steps 'undo step' 'undo steps'))
 
 # ---- deleting and reordering -------------------------------------------
 Js "LS.clear(); LS.target = LS.fixtures['plainRect'](); LS.selectOnly(LS.target);" | Out-Null
@@ -182,19 +182,19 @@ Js 'app.redraw();' | Out-Null
 $one = Bounds
 Check 'deleting one of two effects changes the artwork' ($one -ne $two) ("two effects {0}, one effect {1}" -f $two, $one)
 $steps = Undo-Until $two
-Note ("    deleting an effect through the script bridge cost {0} undo steps" -f $steps)
+Note ("    deleting an effect through the script bridge cost {0}" -f (Format-Count $steps 'undo step' 'undo steps'))
 $itemsLeft = [int] (Js 'app.activeDocument.pageItems.length;')
 Check 'undo after a bridge deletion leaves the document coherent' ($itemsLeft -ge 1) `
-    ("the document still holds {0} object(s) after undoing" -f $itemsLeft)
+    ("the document still holds {0} after undoing" -f (Format-Count $itemsLeft 'object' 'objects'))
 
 Js "LS.send('move effect', '0,1');" | Out-Null
 Js 'app.redraw();' | Out-Null
 $swapped = Bounds
 $steps = Undo-Until $two
-Note ("    reordering through the script bridge cost {0} undo steps" -f $steps)
+Note ("    reordering through the script bridge cost {0}" -f (Format-Count $steps 'undo step' 'undo steps'))
 $itemsLeft = [int] (Js 'app.activeDocument.pageItems.length;')
 Check 'undo after a bridge reorder leaves the document coherent' ($itemsLeft -ge 1) `
-    ("the document still holds {0} object(s) after undoing; the swapped bounds were {1}" -f $itemsLeft, $swapped)
+    ("the document still holds {0} after undoing; the swapped bounds were {1}" -f (Format-Count $itemsLeft 'object' 'objects'), $swapped)
 
 # ---- the source survives all of it --------------------------------------
 $anchorsNow = Js 'LS.anchorsOf(LS.target);'

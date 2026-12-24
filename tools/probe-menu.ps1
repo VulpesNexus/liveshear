@@ -213,8 +213,9 @@ function Invoke-MenuShear {
 }
 
 function Describe($r) {
-    "the dialog opened reading {0} along {1} with {2} selected; the object holds {3} Shear effect(s), at {4} along {5}" -f `
-        $r.OpenShear, $r.OpenAxis, $(if ($r.Selected) { $r.Selected } else { 'no button' }), $r.Count, $r.StoredShear, $r.StoredAxis
+    "the dialog opened reading {0} along {1} with {2} selected; the object holds {3}, at {4} along {5}" -f `
+        $r.OpenShear, $r.OpenAxis, $(if ($r.Selected) { $r.Selected } else { 'no button' }), `
+        (Format-Count $r.Count 'Shear effect' 'Shear effects'), $r.StoredShear, $r.StoredAxis
 }
 
 # Picking the menu item is how a person applies a new Shear, and the dialog
@@ -233,7 +234,7 @@ try {
     Check 'the command string reaches the item' ($a.Drove -like 'dialogs: 1;*') `
         'choosing it' 'one dialog opens' $a.Drove
     Check 'choosing it applies exactly one Shear' ($a.Count -eq 1) `
-        'choosing it' 'one Shear effect on the object' ("{0} Shear effect(s)" -f $a.Count)
+        'choosing it' 'one Shear effect on the object' (Format-Count $a.Count 'Shear effect' 'Shear effects')
 
     # ---- Apply Last Effect -----------------------------------------------
     #
@@ -247,7 +248,7 @@ try {
     $onB = Count-Shears 'menuB'
     Check 'Apply Last Effect reapplies it to another object' ($onB -eq 1) `
         'Apply Last Effect' 'one Shear effect on the second object' `
-        ("{0} Shear effect(s); the command {1}" -f $onB, $said)
+        ("{0}; the command {1}" -f (Format-Count $onB 'Shear effect' 'Shear effects'), $said)
 
     # ---- the values used last ----------------------------------------------
     #

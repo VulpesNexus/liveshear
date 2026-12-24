@@ -584,7 +584,7 @@ try {
     # what the generated matrix publishes and a passing row must not carry the
     # sentence that belongs to a failing one.
     $degrees = ([regex]::Matches($transcriptText, 'U\+00B0')).Count
-    Check 'the degree sign is a degree sign' ($degrees -gt 0) ("U+00B0 appears {0} time(s) among the dialog's labels" -f $degrees)
+    Check 'the degree sign is a degree sign' ($degrees -gt 0) ("U+00B0 appears {0} among the dialog's labels" -f (Format-Count $degrees 'time' 'times'))
 
     # --------------------------------------------------------------- where it opens
     #

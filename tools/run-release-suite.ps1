@@ -305,6 +305,6 @@ if ($From) {
 }
 if ($script:hostRestarts -gt 0) {
     Write-Output ''
-    Write-Output ("Illustrator had to be restarted {0} time(s) during this run, because it stopped answering." -f $script:hostRestarts)
+    Write-Output ("Illustrator had to be restarted {0} during this run, because it stopped answering." -f (Format-Count $script:hostRestarts 'time' 'times'))
     Write-Output 'Check the Windows event log for Application Error records naming Illustrator.exe, and see the crash section of docs/RELEASE_READINESS.md.'
 }

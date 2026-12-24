@@ -67,4 +67,4 @@ while ((Get-Date) -lt $deadline) {
     $total += [AiWarning]::DismissAll()
     Start-Sleep -Milliseconds 800
 }
-"dismissed $total Illustrator warning(s)"
+"dismissed $total Illustrator $(if ($total -eq 1) { 'warning' } else { 'warnings' })"

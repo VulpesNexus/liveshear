@@ -146,7 +146,8 @@ foreach ($case in $cases) {
     }
 
     Check ("{0}: Illustrator calls the interpolation handler" -f $case.name) ($calls.Count -gt 0) `
-        ("the handler ran {0} time(s) while the blend was built; {1} objects after expanding" -f $calls.Count, $count)
+        ("the handler ran {0} while the blend was built; {1} after expanding" -f `
+            (Format-Count $calls.Count 'time' 'times'), (Format-Count $count 'object' 'objects'))
     if ($calls.Count -eq 0) { continue }
 
     # Every call must land on the short way round: the interpolated axis is
