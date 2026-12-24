@@ -117,6 +117,9 @@ namespace
         HWND axisDegree = nullptr;
         HWND axisButtons[3] = { nullptr, nullptr, nullptr };
         HWND preview = nullptr;
+        /** Every control, by its place in the table of ShearLayout.h, so the
+            whole dialog can be laid out again at another scale. */
+        HWND items[shear::layout::kItemCount] = {};
 
         /** The selected axis button, and the angle Angle stands for: what it
             held when it was last left, so that a typed angle survives a look
@@ -451,6 +454,30 @@ namespace
             if (dpi >= 48) return dpi;
         }
         return 96;
+    }
+
+    /** The window rectangle that leaves the dialog's client area inside its
+        frame. The frame's own thickness depends on the scale, and the plain
+        call answers for the system's scale rather than this monitor's, so the
+        one that takes a scale is used when the running system has it. */
+    RECT FrameFor(int dpi)
+    {
+        typedef BOOL (WINAPI *AdjustForDpiProc)(LPRECT, DWORD, BOOL, DWORD, UINT);
+
+        const shear::layout::Rect client = shear::layout::Scale(shear::layout::kClient, dpi);
+        const DWORD style = WS_CAPTION | WS_SYSMENU;
+        const HMODULE user32 = GetModuleHandleW(L"user32.dll");
+        if (user32 != nullptr)
+        {
+            const AdjustForDpiProc forDpi = reinterpret_cast<AdjustForDpiProc>(
+                reinterpret_cast<void*>(GetProcAddress(user32, "AdjustWindowRectExForDpi")));
+            RECT rc = { 0, 0, client.w, client.h };
+            if (forDpi != nullptr && forDpi(&rc, style, FALSE, WS_EX_DLGMODALFRAME, static_cast<UINT>(dpi)))
+                return rc;
+        }
+        RECT rc = { 0, 0, client.w, client.h };
+        AdjustWindowRectEx(&rc, style, FALSE, WS_EX_DLGMODALFRAME);
+        return rc;
     }
 
     /** Illustrator's own interface typeface, Adobe Clean UX, at the size its
@@ -800,6 +827,36 @@ namespace
         return DefSubclassProc(hwnd, msg, wp, lp);
     }
 
+    /** Lays the open dialog out again at another scale: the window into the
+        rectangle Windows suggests, every control into its box from the table,
+        and the text in a font of the new size. */
+    void Rescale(HWND hwnd, DialogData* dd, int dpi, const RECT& to)
+    {
+        dd->dpi = dpi;
+        SetWindowPos(hwnd, nullptr, to.left, to.top, to.right - to.left, to.bottom - to.top,
+                     SWP_NOZORDER | SWP_NOACTIVATE);
+
+        // The controls hold the old font until they are given the new one, so
+        // it is deleted last, and kept if there is no new one.
+        const HFONT old = dd->font;
+        const HFONT font = MakeUiFont(dpi);
+        for (int i = 0; i < shear::layout::kItemCount; ++i)
+        {
+            if (dd->items[i] == nullptr) continue;
+            const shear::layout::Rect box = shear::layout::Scale(shear::layout::kItems[i].rect, dpi);
+            SetWindowPos(dd->items[i], nullptr, box.x, box.y, box.w, box.h,
+                         SWP_NOZORDER | SWP_NOACTIVATE);
+            if (font != nullptr)
+                SendMessageW(dd->items[i], WM_SETFONT, reinterpret_cast<WPARAM>(font), TRUE);
+        }
+        if (font != nullptr)
+        {
+            dd->font = font;
+            if (old != nullptr) DeleteObject(old);
+        }
+        RedrawWindow(hwnd, nullptr, nullptr, RDW_INVALIDATE | RDW_ERASE | RDW_ALLCHILDREN);
+    }
+
     LRESULT CALLBACK DialogProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
     {
         DialogData* dd = reinterpret_cast<DialogData*>(GetWindowLongPtrW(hwnd, GWLP_USERDATA));
@@ -830,7 +887,8 @@ namespace
                     shear::layout::Scale(shear::layout::kItems[shear::layout::which].rect, dpi)
 
                 { R(kShearLabel);
-                  MakeLabel(hwnd, inst, L"Shear Angle", box.x, box.y, box.w, box.h); }
+                  dd->items[shear::layout::kShearLabel] =
+                      MakeLabel(hwnd, inst, L"Shear Angle", box.x, box.y, box.w, box.h); }
                 { R(kShearSlider);
                 dd->shearSlider = CreateWindowExW(0, TRACKBAR_CLASSW, L"",
                     WS_CHILD | WS_VISIBLE | WS_TABSTOP | TBS_HORZ | TBS_NOTICKS,
@@ -848,7 +906,8 @@ namespace
                     ControlId(kIdShearEdit), inst, nullptr); }
                 SetEditValue(dd->shearEdit, dd->state->shearAngle);
                 { R(kShearDegree);
-                  MakeLabel(hwnd, inst, kDegreeLabel, box.x, box.y, box.w, box.h); }
+                  dd->items[shear::layout::kShearDegree] =
+                      MakeLabel(hwnd, inst, kDegreeLabel, box.x, box.y, box.w, box.h); }
 
                 // Illustrator's own labels, in its own order. The Tab stop goes
                 // to whichever button is selected, in ShowAxisMode, and the
@@ -860,7 +919,8 @@ namespace
                 dd->axisMode = shear::AxisModeOf(dd->state->axisAngle);
                 dd->angleModeAxis = dd->state->axisAngle;
                 { R(kAxisModeLabel);
-                  MakeLabel(hwnd, inst, L"Axis", box.x, box.y, box.w, box.h); }
+                  dd->items[shear::layout::kAxisModeLabel] =
+                      MakeLabel(hwnd, inst, L"Axis", box.x, box.y, box.w, box.h); }
                 {
                     const int rows[3] = { shear::layout::kHorizontalRadio,
                                           shear::layout::kVerticalRadio,
@@ -874,6 +934,7 @@ namespace
                             WS_CHILD | WS_VISIBLE | BS_OWNERDRAW | (i == 0 ? WS_GROUP : 0),
                             box.x, box.y, box.w, box.h, hwnd,
                             ControlId(kIdHorizontal + i), inst, nullptr);
+                        dd->items[rows[i]] = dd->axisButtons[i];
                     }
                 }
 
@@ -907,21 +968,29 @@ namespace
                 EnableWindow(dd->preview, dd->state->allowPreview ? TRUE : FALSE);
 
                 { R(kReset);
-                CreateWindowExW(0, L"BUTTON", L"Reset",
+                dd->items[shear::layout::kReset] = CreateWindowExW(0, L"BUTTON", L"Reset",
                     WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_OWNERDRAW,
                     box.x, box.y, box.w, box.h, hwnd,
                     ControlId(kIdReset), inst, nullptr); }
                 { R(kCancel);
-                CreateWindowExW(0, L"BUTTON", L"Cancel",
+                dd->items[shear::layout::kCancel] = CreateWindowExW(0, L"BUTTON", L"Cancel",
                     WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_OWNERDRAW,
                     box.x, box.y, box.w, box.h, hwnd,
                     ControlId(IDCANCEL), inst, nullptr); }
                 { R(kOk);
-                CreateWindowExW(0, L"BUTTON", L"OK",
+                dd->items[shear::layout::kOk] = CreateWindowExW(0, L"BUTTON", L"OK",
                     WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_OWNERDRAW,
                     box.x, box.y, box.w, box.h, hwnd,
                     ControlId(IDOK), inst, nullptr); }
                 #undef R
+
+                dd->items[shear::layout::kShearSlider] = dd->shearSlider;
+                dd->items[shear::layout::kShearEdit] = dd->shearEdit;
+                dd->items[shear::layout::kAxisLabel] = dd->axisLabel;
+                dd->items[shear::layout::kAxisSlider] = dd->axisSlider;
+                dd->items[shear::layout::kAxisEdit] = dd->axisEdit;
+                dd->items[shear::layout::kAxisDegree] = dd->axisDegree;
+                dd->items[shear::layout::kPreview] = dd->preview;
 
                 // Give every control the standard UI font instead of the
                 // 1980s system font CreateWindow hands out by default.
@@ -966,6 +1035,14 @@ namespace
                 // one once Illustrator's own window is disabled.
                 return 0;
             }
+
+            case WM_DPICHANGED:
+                // The dialog was dragged to a monitor with another scale, or
+                // the scale was changed under it. Illustrator is aware of the
+                // scale per monitor, so Windows does not stretch its windows.
+                if (dd == nullptr) break;
+                Rescale(hwnd, dd, HIWORD(wp), *reinterpret_cast<const RECT*>(lp));
+                return 0;
 
             case WM_ERASEBKGND:
                 if (dd != nullptr && dd->backBrush != nullptr)
@@ -1194,9 +1271,7 @@ bool RunShearDialog(ShearDialogState& state)
     dd.pushedAxis = state.storedAxisAngle;
 
     const int dpi = DpiOf(parent);
-    const shear::layout::Rect client = shear::layout::Scale(shear::layout::kClient, dpi);
-    RECT rc = { 0, 0, client.w, client.h };
-    AdjustWindowRectEx(&rc, WS_CAPTION | WS_SYSMENU, FALSE, WS_EX_DLGMODALFRAME);
+    const RECT rc = FrameFor(dpi);
 
     // Worked out before the window exists rather than moved afterwards: the
     // window is created visible, so positioning it later would draw it in the
