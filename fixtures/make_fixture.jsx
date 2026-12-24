@@ -1,5 +1,5 @@
 // make_fixture.jsx -- builds the controlled test document for the Live Shear
-// investigation: one rectangle, one Bezier path, one live text object and one
+// investigation: one rectangle, one Bezier path, one live text object, and one
 // group. Every object is named so probes can address it.
 //
 // Returns the document name.

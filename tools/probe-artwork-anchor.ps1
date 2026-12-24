@@ -6,7 +6,7 @@
 .DESCRIPTION
     tools/probe-anchor.ps1 answers which box the native command measures, by
     fitting a line through path anchors the command actually moved. That is
-    exact, and it is useless for text, symbols and rasters, which have no path
+    exact, and it is useless for text, symbols, and rasters, which have no path
     anchors to fit.
 
     This probe recovers the same number a different way, one that works for any
@@ -76,7 +76,7 @@ Install-AiHarness | Out-Null
 Start-ProbeResults -Probe 'artwork-anchor'
 
 $tan = [Math]::Tan($Angle * [Math]::PI / 180)
-# A five-hundredth of a point.
+# Five thousandths of a point.
 #
 # Illustrator reports text bounds through a narrower float than it computes
 # them in, and the residue is visible in the numbers: the differences that turn

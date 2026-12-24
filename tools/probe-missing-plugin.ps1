@@ -252,7 +252,7 @@ finally {
         # exception escaping here used to skip phase 3 -- the only thing that
         # puts it back. The run then carried on into the next probe, which
         # measured a host that could not load the effect it was about to
-        # report on, and got as far as writing trial rows labelled "with
+        # report on, and got as far as writing trial rows labeled "with
         # composition" before anybody noticed. Losing an arm costs an
         # afternoon; shipping evidence from a host without the plugin costs
         # the release its meaning.

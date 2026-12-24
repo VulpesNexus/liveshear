@@ -158,7 +158,7 @@ def main():
 
         # Built-in Transform: try every order of the components it exposes,
         # about each of the nine reference points, so both the composition
-        # order and the pin the renderer honours can be read off.
+        # order and the pin the renderer honors can be read off.
         sx = p.get("scaleH_Factor", p.get("scaleH_Percent", 100.0) / 100.0)
         sy = p.get("scaleV_Factor", p.get("scaleV_Percent", 100.0) / 100.0)
         angle = math.degrees(p.get("rotate_Radians", 0.0))

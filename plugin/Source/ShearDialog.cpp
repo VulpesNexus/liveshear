@@ -257,7 +257,7 @@ namespace
 
         Rounding once, on the way in, means the number shown, the slider
         position, and the value stored are the same number. A script writing
-        the parameter dictionary directly is not affected: the effect honours
+        the parameter dictionary directly is not affected: the effect honors
         whatever it is given, to full precision. */
     double ToDialogResolution(double v)
     {
@@ -304,7 +304,7 @@ namespace
     }
 
     /** Makes the controls agree with the selected axis button. The angle row
-        takes input under Angle only, the way Illustrator greys its own angle
+        takes input under Angle only, the way Illustrator grays its own angle
         field. And only the selected button is a Tab stop, which is how a radio
         group works from the keyboard: Tab lands on the choice in effect, and
         the arrow keys move between the choices. */
@@ -314,7 +314,7 @@ namespace
         if (dd->axisSlider != nullptr) EnableWindow(dd->axisSlider, editable);
         if (dd->axisEdit != nullptr) EnableWindow(dd->axisEdit, editable);
 
-        // The row's two labels are greyed by color, in WM_CTLCOLORSTATIC,
+        // The row's two labels are grayed by color, in WM_CTLCOLORSTATIC,
         // rather than disabled. A disabled static control draws its text
         // etched, with a white copy offset under it, and ignores the text
         // color it is given -- a smear on Illustrator's dark gray.
@@ -623,7 +623,7 @@ namespace
 
     /** The Preview check box. Owner-drawn like the buttons, because a stock
         check box paints its own white square and there is no message that
-        recolours it. The tick is two strokes rather than a font glyph, so it
+        recolors it. The tick is two strokes rather than a font glyph, so it
         cannot come out as a missing-character box on a machine without the
         symbol face. */
     void DrawCheckBox(DialogData* dd, const DRAWITEMSTRUCT* di)
@@ -726,7 +726,7 @@ namespace
     }
 
     /** The trackbars. A stock trackbar paints a light channel and a chrome
-        thumb from the visual styles, neither of which can be recoloured by a
+        thumb from the visual styles, neither of which can be recolored by a
         message, so the two parts that show are drawn here instead. */
     LRESULT DrawTrackbar(DialogData* dd, NMCUSTOMDRAW* cd)
     {
@@ -986,7 +986,7 @@ namespace
 
             case WM_PAINT:
                 // The edit fields lost their system bevel, which could not be
-                // recoloured, so their border is drawn here in the host's own
+                // recolored, so their border is drawn here in the host's own
                 // line color -- outside each field, on the dialog's face.
                 if (dd != nullptr)
                 {
