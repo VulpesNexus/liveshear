@@ -4,7 +4,8 @@ The probes measure; these two scripts judge. A bug in either would turn a real
 failure into a green matrix, which is the one kind of bug a test suite cannot
 catch by running more tests. So they are fed rows whose right answer is known
 by construction -- artwork sheared by exact arithmetic about an anchor chosen
-in advance -- and their verdicts are checked.
+in advance -- and their verdicts are checked. The support matrix is checked
+as well, because it is where those verdicts are published as statuses.
 
 Needs no Illustrator and no Adobe SDK. Run it with
 
@@ -29,6 +30,7 @@ def load(name, filename):
 
 solve_release = load("solve_release", "solve-release.py")
 solve_anchor = load("solve_anchor", "solve-anchor.py")
+support_matrix = load("support_matrix", "make-support-matrix.py")
 
 FAILURES = []
 CHECKS = [0]
@@ -127,6 +129,15 @@ def test_release():
           str(got.get("artBrush")))
     check(len(got) == 9, "every row produced a verdict", str(len(got)))
 
+    # The reason given has to be the one the evidence supports. Adobe's own
+    # effect agrees with Adobe's own command on stroked text, so it is no
+    # excuse there, and through 0.1.3 the verdict cited it anyway.
+    reason = verdicts_of(write([RELEASE_HEADER,
+                                release_row("strokedText", "1,2,3,4", "1,2,3.4,4")]),
+                         solve_release)[0]["observed"]
+    check("Adobe's own Transform effect" not in reason,
+          "stroked text is not excused by an effect that agrees with the command", reason)
+
 
 # ---- the anchor solver --------------------------------------------------
 
@@ -186,9 +197,35 @@ def test_anchor():
           "the recovered anchor is the one the artwork was sheared about", detail)
 
 
+# ---- the support matrix -------------------------------------------------
+
+def test_support():
+    print("the support matrix")
+    folder = Path(tempfile.mkdtemp())
+    rows = [["probe", "group", "case", "expected", "observed", "status"]]
+    for fixture, status in (("plainRect", "PASS"), ("patternBrush", "EXPECTED")):
+        rows.append(["release", "art types", f"{fixture} at 30 deg, axis 0", "", "", status])
+    (folder / "release-verdicts.tsv").write_text(
+        NEWLINE.join(SEP.join(r) for r in rows) + NEWLINE, encoding="utf-8")
+    out = folder / "matrix.md"
+    support_matrix.main(str(folder), str(out))
+    lines = out.read_text(encoding="utf-8").splitlines()
+
+    def status_of(fixture):
+        row = [line for line in lines if f"`{fixture}`" in line][0]
+        return row.split("|")[4].strip()
+
+    check(status_of("plainRect") == "VERIFIED",
+          "artwork that matched is VERIFIED", status_of("plainRect"))
+    # Published as VERIFIED through 0.1.3, against what the verdicts said.
+    check(status_of("patternBrush") == "EXPECTED",
+          "artwork that is only allowed to differ is not VERIFIED", status_of("patternBrush"))
+
+
 def main(out_path=None):
     test_release()
     test_anchor()
+    test_support()
     print(f"\n{CHECKS[0]} checks, {len(FAILURES)} failed")
     if out_path:
         status = "FAIL" if FAILURES else "PASS"

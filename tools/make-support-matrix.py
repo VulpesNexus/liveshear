@@ -7,6 +7,8 @@ that the suite does not exercise is listed too, as untested, because a support
 matrix that quietly omits what was not tried is worse than none.
 
     VERIFIED   every case for this artwork matched Illustrator's own shear
+    EXPECTED   differs from the destructive command, and has to: Illustrator
+               regenerates this artwork from its path (solve-release.py)
     PARTIAL    some cases matched and some did not; the difference is named
     UNTESTED   no case covers it, or the host could not be made to run one
 """
@@ -109,7 +111,7 @@ def main(evidence_dir, out_path):
     lines = [
         "# Support matrix",
         "",
-        "Generated from the release matrix by *tools/make-support-matrix.py*. A row says VERIFIED only when every case the suite ran for that kind of artwork rendered the same visible bounds as Illustrator's own *Object > Transform > Shear*, to within a ten-millionth of a point, and left the source geometry untouched.",
+        "Generated from the release matrix by *tools/make-support-matrix.py*. A row says VERIFIED only when every case the suite ran for that kind of artwork rendered the same visible bounds as Illustrator's own *Object > Transform > Shear*, to within five thousandths of a point, and left the source geometry untouched. EXPECTED marks artwork Illustrator generates from a path, brushes and stroked text, where its destructive command builds the artwork again and no live effect can match it; section R of [RELEASE_READINESS.md](RELEASE_READINESS.md) says why.",
         "",
         "| Artwork | Fixture | Cases | Status | Notes |",
         "| --- | --- | --- | --- | --- |",
@@ -130,6 +132,9 @@ def main(evidence_dir, out_path):
                 status = "PARTIAL"
                 note = "some cases could not be measured: " + "; ".join(
                     sorted({r.get("observed", "") for r in unclear}))[:180]
+            elif any(r.get("status") == "EXPECTED" for r in rows):
+                status = "EXPECTED"
+                note = description + "; differs from the destructive command, which regenerates it from the path"
             else:
                 status = "VERIFIED"
                 note = description

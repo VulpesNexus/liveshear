@@ -6,7 +6,7 @@ Native equivalence: the visible bounds of the copy carrying the live effect
 must match the visible bounds of the copy Illustrator sheared itself. Visible
 bounds are used because they are the only bounds the DOM reports that reflect a
 live effect at all, and because they need no knowledge of the shape's outline,
-which is what lets text, symbols and clipping groups be measured the same way
+which is what lets text, symbols, and clipping groups be measured the same way
 as a rectangle.
 
 Source invariance: the path anchors under the live copy must be unchanged. A
@@ -34,13 +34,13 @@ from pathlib import Path
 # than the smallest real difference this suite has ever found.
 TOLERANCE = 5e-3
 
-# Artwork Illustrator generates from a path rather than storing: brushes.
-# Transforming the path destructively re-runs the brush along the new path;
-# a live effect is handed the art the brush already produced and can only
-# transform that. The two do not agree and cannot be made to, and Adobe's own
-# Transform effect does not agree with Adobe's own command on these either --
-# measured, in docs/evidence/generated-art.txt, with a plain rectangle and a
-# stroked one as the controls that do agree.
+# Artwork Illustrator generates from a path rather than storing: brushes, and
+# a stroke on live text. Transforming the path destructively re-runs the brush
+# along the new path; a live effect is handed the art the brush already
+# produced and can only transform that. The two do not agree and cannot be made
+# to, and Adobe's own Transform effect does not agree with Adobe's own command
+# on brushes either -- measured, in docs/evidence/generated-art.txt, with a
+# plain rectangle and a stroked one as the controls that do agree.
 #
 # So for these the expectation "matches Illustrator's own shear" is the wrong
 # one to hold them to, and a row that says FAIL against it is misleading.
@@ -49,6 +49,17 @@ REGENERATED = {
     "artBrush": "an art brush",
     "patternBrush": "a pattern brush",
     "strokedText": "a stroke on live text",
+}
+
+# Why each of them may differ, with the evidence that says so. Adobe's own
+# effect is the control for brushes. It is not one for stroked text, where it
+# agrees with Adobe's own command; there the shear itself settles it.
+ADOBE_REASON = ("Adobe's own Transform effect differs from Adobe's own command here too "
+                "(docs/evidence/generated-art.txt).")
+REASON = {
+    "strokedText": ("A horizontal shear cannot change a vertical extent, and the destructive "
+                    "command changes this one while the effect leaves it alone "
+                    "(docs/evidence/generated-art.txt)."),
 }
 
 HEADER = "probe\tgroup\tcase\texpected\tobserved\tstatus"
@@ -138,8 +149,7 @@ def main(path, out=None):
                 f"differs from the destructive command by {deviation:.2e} pt, and must: "
                 f"{REGENERATED[name]} is laid along the path again when the path is "
                 f"transformed destructively, while a live effect is handed the art the "
-                f"generator already produced. Adobe's own Transform effect differs from Adobe's "
-                f"own command here too (docs/evidence/generated-art.txt). Source geometry "
+                f"generator already produced. {REASON.get(name, ADOBE_REASON)} Source geometry "
                 f"{'unchanged' if source_ok else 'CHANGED'}")
         else:
             observed = (f"largest difference from the native result {deviation:.2e} pt; "
@@ -150,7 +160,7 @@ def main(path, out=None):
     tally = (f"\n{passed} passed, {failed} failed, {expected_count} expected-to-differ, "
              f"{inconclusive} inconclusive, ")
     if malformed:
-        tally += f"{malformed} malformed line(s) skipped, "
+        tally += f"{malformed} malformed {'line' if malformed == 1 else 'lines'} skipped, "
     print(tally + f"{total} cases")
     if out:
         Path(out).write_text("\n".join(verdicts) + "\n", encoding="utf-8")

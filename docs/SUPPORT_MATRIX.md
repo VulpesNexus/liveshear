@@ -1,8 +1,8 @@
 # Support matrix
 
-Generated from the release matrix by *tools/make-support-matrix.py*. A row says VERIFIED only when every case the suite ran for that kind of artwork rendered the same visible bounds as Illustrator's own *Object > Transform > Shear*, to within a ten-millionth of a point, and left the source geometry untouched.
+Generated from the release matrix by *tools/make-support-matrix.py*. A row says VERIFIED only when every case the suite ran for that kind of artwork rendered the same visible bounds as Illustrator's own *Object > Transform > Shear*, to within five thousandths of a point, and left the source geometry untouched. EXPECTED marks artwork Illustrator generates from a path, brushes and stroked text, where its destructive command builds the artwork again and no live effect can match it; section R of [RELEASE_READINESS.md](RELEASE_READINESS.md) says why.
 
-**2 partial, 7 untested, 39 verified.**
+**4 expected, 2 partial, 7 untested, 35 verified.**
 
 | Artwork | Fixture | Cases | Status | Notes |
 | --- | --- | --- | --- | --- |
@@ -23,7 +23,7 @@ Generated from the release matrix by *tools/make-support-matrix.py*. A row says 
 | Live point text | `pointText` | 3 | VERIFIED | 72 pt point text |
 | Live area text | `areaText` | 1 | VERIFIED | text flowed into a rectangular frame |
 | Multi-line text | `multilineText` | 1 | VERIFIED | two lines of point text |
-| Stroked text | `strokedText` | 1 | VERIFIED | point text with a 6 pt character stroke |
+| Stroked text | `strokedText` | 1 | EXPECTED | point text with a 6 pt character stroke; differs from the destructive command, which regenerates it from the path |
 | Text with off-center ink | `asymmetricText` | 1 | VERIFIED | glyphs with descenders on one side and none on the other |
 | Text edited after the frame was made | `retypedText` | 1 | VERIFIED | point text whose contents were replaced |
 | Text resized after the frame was made | `resizedText` | 1 | VERIFIED | point text whose size was changed |
@@ -32,9 +32,9 @@ Generated from the release matrix by *tools/make-support-matrix.py*. A row says 
 | Linear gradients | `gradientFill` | 1 | VERIFIED | a linear gradient fill |
 | Radial gradients | `radialFill` | 1 | VERIFIED | a radial gradient fill |
 | Pattern-filled objects | `patternFill` | 1 | VERIFIED | an object carrying a pattern swatch fill |
-| Calligraphic brushes | `calligraphicBrush` | 1 | VERIFIED | a calligraphic brush on an open path |
-| Art brushes | `artBrush` | 1 | VERIFIED | an art brush on an open path |
-| Pattern brushes | `patternBrush` | 1 | VERIFIED | a pattern brush on an open path |
+| Calligraphic brushes | `calligraphicBrush` | 1 | EXPECTED | a calligraphic brush on an open path; differs from the destructive command, which regenerates it from the path |
+| Art brushes | `artBrush` | 1 | EXPECTED | an art brush on an open path; differs from the destructive command, which regenerates it from the path |
+| Pattern brushes | `patternBrush` | 1 | EXPECTED | a pattern brush on an open path; differs from the destructive command, which regenerates it from the path |
 | Rotated source art | `rotatedRect` | 1 | VERIFIED | a rectangle rotated 37 degrees |
 | Scaled source art | `scaledRect` | 1 | VERIFIED | a rectangle scaled non-uniformly |
 | Reflected source art | `reflectedRect` | 1 | VERIFIED | a triangle reflected horizontally |
