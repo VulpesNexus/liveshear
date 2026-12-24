@@ -2,7 +2,7 @@
 
 A non-destructive **Shear** effect for Adobe Illustrator, at *Effect > Shear…*.
 
-<p align="center"><img src="docs/shear-dialog.jpg" alt="The Shear dialog, drawn in Illustrator's dark interface colors: a Shear Angle slider reading 0.0 degrees; an Axis row with Horizontal, Vertical, and Angle buttons, Horizontal selected; an Axis Angle row greyed out at 0.0 degrees; a ticked Preview check box; and Reset, Cancel, and OK buttons." width="432"></p>
+<p align="center"><img src="docs/shear-dialog.jpg" alt="The Shear dialog, drawn in Illustrator's dark interface colors: a Shear Angle slider reading 0.0 degrees; an Axis row with Horizontal, Vertical, and Angle buttons, Horizontal selected; an Axis Angle row grayed out at 0.0 degrees; a ticked Preview check box; and Reset, Cancel, and OK buttons." width="432"></p>
 
 ## Why
 
@@ -22,7 +22,7 @@ No administrator rights are needed for any of it, and `.\tools\sideload.ps1 -Pat
 
 **Share that folder with your other Illustrator plugins.** Illustrator has one Additional Plug-ins Folder, not a list, so pointing it at a folder holding this plugin alone stops every other plugin you installed that way from loading.
 
-`.\tools\install.ps1` installs into Illustrator 2026's own *Plug-ins* folder under *Program Files* instead (`-Year 2027` for Illustrator 2027), asking for the administrator rights that folder needs. Use one or the other, [never both](KNOWN_LIMITATIONS.md#two-copies-installed-at-once-give-two-shear-commands). To uninstall, delete the *.aip*, or run `.\tools\install.ps1 -Uninstall`; nothing else is installed, and no services, registry entries, or startup items are involved.
+From a clone with a build in it, `.\tools\install.ps1` copies the plugin for you (`-Year 2027` for Illustrator 2027). It replaces a copy that is already installed; with none, it uses the Additional Plug-ins Folder when that preference is set, and otherwise Illustrator's own *Plug-ins* folder under *Program Files*, which needs administrator rights and asks for them. Keep one copy per Illustrator, [never two](KNOWN_LIMITATIONS.md#two-copies-installed-at-once-give-two-shear-commands). To uninstall, delete the *.aip*, or run `.\tools\install.ps1 -Uninstall` (with `-Year 2027` for that version); nothing else is installed, and no services, registry entries, or startup items are involved.
 
 ## Use
 
@@ -36,7 +36,7 @@ Select some artwork and choose *Effect > Shear…*. The effect sits on the *Effe
 - The numeric fields take a decimal point or a decimal comma, ignore a degree sign, and respond to the up and down arrow keys — by ten degrees with *Shift* held. They work to a tenth of a degree, which is what the sliders carry and what the fields show.
 - The window takes its colors from Illustrator, down to the title bar, so it matches whatever you have set under *Edit > Preferences > User Interface > Brightness*. Illustrator applies that setting when it starts, so the dialog that matches is one opened after a restart.
 
-The artwork is sheared about the center of its **geometric** bounds, which is the reference point *Object > Transform > Shear* uses. The effect anchors on what the appearance stack hands it, so an *Offset Path* or a *Transform* below the Shear moves that center with it; put the Shear at the bottom of the *Appearance* panel to anchor on the bare geometry. [docs/BEHAVIOR.md](docs/BEHAVIOR.md) covers the two cases where Illustrator is not consistent about this, and how the stacking was checked against Illustrator's own shear.
+The artwork is sheared about the center of its **geometric** bounds, which is the reference point *Object > Transform > Shear* uses. With several objects selected, each is sheared about its own center, where the native command shears the whole selection about one; group them first to shear them as one. The effect anchors on what the appearance stack hands it, so an *Offset Path* or a *Transform* below the Shear moves that center with it; put the Shear at the bottom of the *Appearance* panel to anchor on the bare geometry. [docs/BEHAVIOR.md](docs/BEHAVIOR.md) covers the two cases where Illustrator is not consistent about this, and how the stacking was checked against Illustrator's own shear.
 
 **Sending a file to someone without the plugin** is safe: Illustrator warns, opens the document, and still draws the artwork sheared, with the source geometry and live text intact. What stops is the effect, so an edit made there renders against the old shape until the plugin is back. That is Illustrator's behavior for [any missing effect](KNOWN_LIMITATIONS.md#documents-opened-without-the-plugin-keep-drawing-but-stop-updating).
 
@@ -44,17 +44,17 @@ The artwork is sheared about the center of its **geometric** bounds, which is th
 
 **Illustrator 2026 or 2027**, 64-bit, on Windows. Everything claimed here was measured against Illustrator 30.7.0 on Windows 11 build 10.0.26200 — that one configuration. The same build loads in Illustrator 2027 (31.0.1), where a hand test on 2026-12-12 found it behaving as expected; the measurements were not repeated there. It does not load in Illustrator 2025. Windows 10 is expected to work and has not been run.
 
-Given its own folder and its own preference under Illustrator 2025, this build did not load, so assume each Illustrator generation needs a build made for it. No Visual C++ redistributable is needed: the three runtime files the plugin uses are the ones *Illustrator.exe* names itself.
+Given its own folder and its own preference under Illustrator 2025, this build did not load: an older Illustrator needs a build made against its own SDK. No Visual C++ redistributable is needed: the three runtime files the plugin uses are the ones *Illustrator.exe* names itself.
 
 ## Limits
 
-Windows only; the shear angle stops at ±89°; the reference point is always the center; brushed artwork cannot match the destructive command, and no live effect can; display scaling above 100% and GPU preview are untested because no machine here could run them.
+Windows only; the shear angle stops at ±89°; the reference point is always the center; brushed artwork and stroked text cannot match the destructive command, and no live effect can; display scaling above 100% and GPU preview are untested because no machine here could run them.
 
-[KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md) has the full list, with what each one is and whether there is a way around it. [docs/SUPPORT_MATRIX.md](docs/SUPPORT_MATRIX.md) says which kinds of artwork are verified, which are untested, and which are not supported.
+[KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md) has the full list, with what each one is and whether there is a way around it. [docs/SUPPORT_MATRIX.md](docs/SUPPORT_MATRIX.md) says which kinds of artwork are verified, which cannot match the native command, and which are untested.
 
 ## Documentation
 
-Every claim above comes from a probe that drives a real Illustrator over COM; there is no mock. The current run is **362 checks, none failed**, against the exact binary in the release.
+Every claim above, apart from the hand test in Illustrator 2027, comes from a probe that drives a real Illustrator over COM; there is no mock. The current run is **362 checks, none failed**, against the exact binary in the release.
 
 - [docs/BEHAVIOR.md](docs/BEHAVIOR.md) — where the shear anchors, and how it stacks
 - [docs/RELEASE_TEST_MATRIX.md](docs/RELEASE_TEST_MATRIX.md) — every check and its result, generated from the raw output

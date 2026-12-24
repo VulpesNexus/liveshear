@@ -13,6 +13,8 @@ Two kinds of artwork are worth saying out loud, because Illustrator is not consi
 - A **clipping group** anchors on its clip path, not on everything inside it — even though the geometric bounds Illustrator *reports* for such a group are the union of its children.
 - **Area text** anchors on its frame, not on its glyphs, so a line whose ascenders overshoot the frame does not move the center.
 
+**Several objects selected at once** are each sheared about their own center, because a live effect is applied to each object separately, while *Object > Transform > Shear* shears the whole selection about one center. Group the objects first to shear them as one. The measurement is in [evidence/everyday.txt](evidence/everyday.txt).
+
 ## Why it composes
 
 The effect anchors on what the appearance pipeline hands it, not on the original object, and that is what makes it stack. An *Offset Path* or a *Transform* below the Shear grows or moves the artwork, and the shear's reference point moves with it — exactly as stacking two transforms should. So the result depends on where in the *Appearance* panel the Shear sits, which is the point of having a stack. Put the Shear at the bottom to anchor on the bare geometry.

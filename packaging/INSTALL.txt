@@ -57,7 +57,10 @@ USING IT
   Select some artwork and choose Effect > Shear...
 
   Shear Angle   how far it leans, -89 to 89 degrees
-  Axis Angle    the direction the shear runs along; 0 is horizontal
+  Axis          Horizontal, Vertical, or Angle: the direction the shear
+                runs along
+  Axis Angle    any other direction, in degrees (0 is horizontal);
+                choose Angle to unlock it
   Preview       updates the artwork as you drag
   Cancel, Escape, and the close button all put everything back.
 

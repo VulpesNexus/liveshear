@@ -1,13 +1,16 @@
 <#
 .SYNOPSIS
-    Copies LiveShear.aip into Illustrator's plugin folder, or removes it again.
+    Copies LiveShear.aip to the folder Illustrator loads it from, or removes it
+    again.
 
 .DESCRIPTION
-    Writing to the Illustrator plugin folder needs administrator rights, so the
-    script relaunches itself elevated unless it already is. Illustrator only
-    reads its plugin folder at startup, and holds the plugin open while it runs,
-    so it has to be closed: if it is up when the copy is attempted, the script
-    says so and waits rather than failing.
+    A copy that is already installed is replaced where it is. With none, the
+    plugin goes into the Additional Plug-ins Folder when that preference is
+    set, and into Illustrator's own Plug-ins folder otherwise. The script
+    relaunches itself elevated only when it cannot write to the folder.
+    Illustrator reads its plugin folders only at startup, and holds the plugin
+    open while it runs, so it has to be closed: if it is up when the copy is
+    attempted, the script says so and waits rather than failing.
 
 .EXAMPLE
     .\install.ps1

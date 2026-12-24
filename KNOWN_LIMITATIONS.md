@@ -17,7 +17,7 @@ Behavior that is simply how the effect works — how it composes with other effe
 
 ## One host version has been tested
 
-**Support boundary.** Everything measured here was measured on Illustrator 2026, version 30.7.0, 64-bit. This build is for that version: given its own folder and its own preference under **Illustrator 2025, it did not load at all**. An earlier version of this entry said neighboring versions were expected to work; one was then tried, and that expectation was wrong. The other direction works: the 2026 build loads in Illustrator 2027 (31.0.1) from a *31* folder with that version's own preference. That was tried by hand on 2026-12-12, and the effect behaved as expected; the measurements made on 30.7.0 were not repeated there. **Affected:** anyone on another version. **Source art is safe** either way: a plugin that fails to load cannot damage a document. **Workaround:** none for an older Illustrator — it needs a build made against that version's SDK. If the effect does not appear in the *Effect* menu, the plugin did not load. **Planned:** a build per Illustrator generation, each in its own folder.
+**Support boundary.** Everything measured here was measured on Illustrator 2026, version 30.7.0, 64-bit. This build is for that version: given its own folder and its own preference under **Illustrator 2025, it did not load at all**. An earlier version of this entry said neighboring versions were expected to work; one was then tried, and that expectation was wrong. The other direction works: the 2026 build loads in Illustrator 2027 (31.0.1) from a *31* folder with that version's own preference. That was tried by hand on 2026-12-12, and the effect behaved as expected; the measurements made on 30.7.0 were not repeated there. **Affected:** anyone on another version. **Source art is safe** either way: a plugin that fails to load cannot damage a document. **Workaround:** none for an older Illustrator — it needs a build made against that version's SDK. If the effect does not appear in the *Effect* menu, the plugin did not load. **Planned:** a separate build only when a later Illustrator refuses this one.
 
 ## One version of Windows has been tested
 
@@ -37,11 +37,11 @@ Behavior that is simply how the effect works — how it composes with other effe
 
 ## Brushed artwork does not match the destructive command, and cannot
 
-**Host behavior.** A brush is not artwork, it is a rule for making artwork out of a path, and that leaves two different right answers. *Object > Transform > Shear* shears the path and then lays the brush along it again. A live effect is handed the art the brush has already produced and can only shear that, because the brush definition is not what arrives and there is no way back to it.
+**Host behavior.** A brush is not artwork, it is a rule for making artwork out of a path, and that leaves two different right answers. *Object > Transform > Shear* shears the path and then lays the brush along it again. A live effect is handed the art the brush has already produced and can only shear that, because the brush definition is not what arrives and there is no way back to it. A stroke on live text differs for the same reason, by 0.40 pt on the 6 pt stroke measured: the destructive command rebuilds the stroke around the sheared outline, and the effect shears it as it stands.
 
 This is not particular to this effect. Adobe's own *Transform* effect does not match Adobe's own command on a brushed path either: scaled to a quarter height, the two routes differ over 1.3% of the sampled pixels on a pattern brush, while a plain rectangle and a stroked rectangle put through the same comparison differ in not one pixel. See [docs/evidence/generated-art.txt](docs/evidence/generated-art.txt).
 
-**Affected:** anyone shearing a calligraphic, art, or pattern brush and expecting the two routes to agree exactly. **Source art is safe.** **Workaround:** expand the appearance first if you need the destructive result. **Planned:** nothing can be done about it.
+**Affected:** anyone shearing a calligraphic, art, or pattern brush, or live text with a stroke, and expecting the two routes to agree exactly. **Source art is safe.** **Workaround:** expand the appearance first if you need the destructive result. **Planned:** nothing can be done about it.
 
 ## Edits made through the scripting bridge are not always undo steps
 

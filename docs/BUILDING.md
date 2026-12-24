@@ -37,16 +37,18 @@ A few of them are not obvious, and all of them matter.
 ## Installing what you built
 
 ```powershell
-.\tools\install.ps1              # copy into Illustrator's Plug-ins folder
-.\tools\install.ps1 -Uninstall   # take it out again
+.\tools\install.ps1              # copy to where Illustrator loads it from
+.\tools\install.ps1 -Year 2027   # the same, for Illustrator 2027
+.\tools\install.ps1 -Uninstall   # take it out again (with -Year 2027 for that version)
 ```
 
-Both ask for administrator rights once, because the plugin folder lives under *Program Files*.
+Installing and uninstalling both use the folder a copy is already in. With none installed, that is the Additional Plug-ins Folder when that preference is set, and otherwise Illustrator's own *Plug-ins* folder under *Program Files*, which asks for administrator rights once.
 
-For development that is the wrong way round, and on a machine where your account is not an administrator it is not available at all — Windows asks for an administrator's password rather than offering a button. Use Illustrator's Additional Plug-ins Folder instead, which needs no rights whatsoever:
+For development, *Program Files* is the wrong place, and on a machine where your account is not an administrator it is not available at all — Windows asks for an administrator's password rather than offering a button. Use Illustrator's Additional Plug-ins Folder instead, which needs no rights whatsoever:
 
 ```powershell
 .\tools\sideload.ps1 -Path "$env:LOCALAPPDATA\Adobe Illustrator Plug-ins\30"   # the shared folder, 30 being Illustrator 2026
+.\tools\sideload.ps1 -Path "$env:LOCALAPPDATA\Adobe Illustrator Plug-ins\31"   # the same, for Illustrator 2027; -Show and -Restore then take -Generation 31
 .\tools\sideload.ps1 -Show                                          # what it is set to now
 .\tools\sideload.ps1 -Restore                                       # put the setting back
 ```
@@ -69,14 +71,18 @@ Tracing is off when the variable is unset, which is the normal case.
 
 ## Running the tests
 
-Two of them need no Illustrator at all. One rebuilds both configurations from clean and inspects the binary; the other compiles the arithmetic under the effect against a handful of stub types and checks it against brute-force sampling.
+Six of them need no Illustrator at all. *probe-build.ps1* rebuilds both configurations from clean and inspects the binary; *run-mathtest.ps1* compiles the arithmetic under the effect against a handful of stub types and checks it against brute-force sampling; *test-solvers.py* checks the scripts that turn measurements into verdicts; *probe-about-placement.ps1* checks where the About window opens, with a plain window standing in for the host; *test-sideload.ps1* checks the edit *sideload.ps1* makes to the preferences; and *test-helpers.ps1* checks the search for build-machine paths in the binary.
 
 ```powershell
 .\tools\probe-build.ps1          # warnings, identity, linkage, embedded paths
 .\tools\run-mathtest.ps1         # the affine algebra and the Bezier extremes
+python .\tools\test-solvers.py   # the scripts that judge
+.\tools\probe-about-placement.ps1   # where the About window opens
+.\tools\test-sideload.ps1        # the preferences edit sideload.ps1 makes
+.\tools\test-helpers.ps1         # finding a path inside a binary
 ```
 
-The arithmetic test exists because the bounds fallback — the code that measures the artwork itself when the host refuses to — only runs in a situation that cannot be arranged on demand, and code that never runs is code nobody has checked.
+The arithmetic test exists because the effect measures paths itself, from their Bézier segments, before it asks the host anything, so an error there would move the reference point of every path. Here it is checked against brute-force sampling.
 
 The rest of the suite drives a real Illustrator over COM; there is no mock. Start Illustrator, then:
 
@@ -123,7 +129,7 @@ And one that is only worth running when the host has just died:
 .\tools\probe-sequence-crash.ps1 -Trials 3        # the same work with and without the effect
 ```
 
-Or all the rest in order, which also regenerates the matrix:
+Or the main suite in order, which also regenerates both matrices:
 
 ```powershell
 .\tools\run-release-suite.ps1
@@ -145,13 +151,23 @@ So:
 git commit ...                                   # a clean tree first
 .\tools\probe-build.ps1                          # rebuild, record the commit and the hash
 .\tools\install.ps1                              # install that exact file
+$env:LIVESHEAR_LOG = "$env:TEMP\liveshear.log"   # the blend and dialog probes read it
 .\tools\run-release-suite.ps1 -SkipBuildProbe    # test it without rebuilding it
+.\tools\probe-effect-matrix.ps1                  # the four probes the suite leaves out
+.\tools\probe-about-placement.ps1
+.\tools\probe-sequence-crash.ps1 -Trials 3
+$job = Start-Job -FilePath .\tools\dismiss-warnings.ps1 -ArgumentList 12
+.\tools\probe-missing-plugin.ps1
+Receive-Job $job -Wait
+python .\tools\make-test-matrix.py docs\evidence docs\RELEASE_TEST_MATRIX.md
 .\tools\make-release.ps1 -SkipBuild              # pack the file that was tested
 ```
 
+*make-release.ps1* refuses any evidence file older than the build record, and the suite does not run those four probes. If Illustrator dies during the effect matrix, run it in groups with `-Case`, each in a fresh Illustrator, and join the rows under one header.
+
 What ties the artifact to the source is *tools/probe-build.ps1* recording the commit it built at and whether the working tree was clean, in [evidence/build.txt](evidence/build.txt), alongside the hash of what came out. Everything after that step uses that same file.
 
-Before committing, both gates:
+Before committing, both gates of the development workspace, which are kept outside this repository:
 
 ```powershell
 python .workspace\tools\housestyle.py --check <repo>
@@ -168,7 +184,7 @@ The plugin answers `app.sendScriptMessage("LiveShear", selector, arguments)` wit
 
 It is in the shipped binary on purpose, so that the binary which passes the tests is the binary that ships — a test suite that runs against a different build than the one users get is testing the wrong thing. Two questions follow from shipping it, and both have been answered rather than assumed:
 
-**Does it grant anything?** No. Everything it reaches is reachable through Illustrator's own scripting and action interfaces, which any script already has. `native shear` plays Illustrator's own shear action; `apply effect` applies an effect by name; `dialog memory` reads or resets what this plugin's dialog remembers, one entry of which is its own line in Illustrator's preferences file; the rest read state or edit this plugin's own parameters. There is no file, network, or process access in any of it.
+**Does it grant anything?** No. Everything it reaches is reachable through Illustrator's own scripting and action interfaces, which any script already has. `native shear` plays Illustrator's own shear action; `apply effect` applies an effect by name; `dialog memory` reads or resets what this plugin's dialog remembers, one entry of which is its own line in Illustrator's preferences file; the rest read state or edit this plugin's own parameters. There is no network or process access in any of it, and the only file it touches is the plugin's own trace, which `log` reads back when tracing is on.
 
 **One trap, if you use it for testing.** `set param` writes the effect's parameter dictionary in place. An object and its duplicate *share* an art style until something forks it, so editing either one through the bridge moves both. Editing through the dialog does not: that goes through `EditEffectParameters` and `UpdateParameters`, which forks the style properly. A test that used the bridge to check two duplicates were independent reported a defect that does not exist for anyone using Illustrator — which is why *tools/ai.ps1* has `Invoke-ShearDialog`, and why the case is driven that way instead.
 
