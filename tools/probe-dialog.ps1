@@ -26,6 +26,10 @@
     Using the dialog changes what it remembers, in the Illustrator session and
     in its preferences file, so the probe reads that state first and puts it
     back in a finally block.
+
+    The slider handles are checked at 100%, and again after the message Windows
+    sends when a window reaches a monitor at 200%. That is the message alone:
+    the monitor stays as it is, and so does what Windows says about it.
 #>
 [CmdletBinding()]
 param(
@@ -157,6 +161,16 @@ public static class Dlg {
     [StructLayout(LayoutKind.Sequential)]
     public struct MONITORINFO { public int cbSize; public RECT rcMonitor, rcWork; public int dwFlags; }
 
+    [DllImport("user32.dll", EntryPoint = "SendMessageW")]
+    static extern IntPtr SendMessageRect(IntPtr h, uint msg, IntPtr wp, ref RECT lp);
+
+    // What Windows sends a window that reaches a monitor with another scale,
+    // with the rectangle it would suggest. The system copies this one's
+    // rectangle to the other process, which it does for no TBM_ message.
+    public static void Rescale(IntPtr h, int dpi, RECT to) {
+        SendMessageRect(h, 0x02E0, (IntPtr)((dpi << 16) | dpi), ref to);   // WM_DPICHANGED
+    }
+
     // The work area of the monitor a window is on -- the desktop minus the
     // taskbar. What "still somewhere a person can reach" means.
     public static bool WorkAreaOf(IntPtr h, out RECT work) {
@@ -189,6 +203,7 @@ public static class Dlg {
 "@
 
     $TBM_SETPOS = 1029      # WM_USER + 5
+    $TBM_GETTHUMBLENGTH = 1052   # WM_USER + 28
     $WM_HSCROLL = 0x0114
     $SB_ENDSCROLL = 8
     $WM_COMMAND = 0x0111
@@ -203,6 +218,7 @@ public static class Dlg {
     $BM_GETCHECK = 0x00F0
     $SHEAR_SLIDER = 1001
     $SHEAR_EDIT = 1002
+    $AXIS_SLIDER = 1003
     $AXIS_EDIT = 1004
     $PREVIEW = 1005
     $AXIS_NAMES = @('Horizontal', 'Vertical', 'Angle')
@@ -276,6 +292,29 @@ public static class Dlg {
             }
         }
         catch { $lines.Add("could not capture the dialog: " + $_.Exception.Message) }
+    }
+
+    # The slider handles against their row, at the scale the dialog opened in and
+    # at twice that. A trackbar leaves the same gap above the handle whatever
+    # its length, so a handle as long as the row less that gap twice is also in
+    # the middle of it. Only the length can be asked for from another process.
+    if ($ShotPath) {
+        $readHandles = {
+            foreach ($id in $SHEAR_SLIDER, $AXIS_SLIDER) {
+                $s = [Dlg]::GetDlgItem($dialog, $id)
+                $row = New-Object Dlg+RECT
+                [Dlg]::GetClientRect($s, [ref] $row) | Out-Null
+                '{0} of {1}' -f [int64] [Dlg]::SendMessage($s, $TBM_GETTHUMBLENGTH, [IntPtr]::Zero, [IntPtr]::Zero), $row.Bottom
+            }
+        }
+        $lines.Add('slider handles as opened: ' + ((& $readHandles) -join ', '))
+        $double = $rect
+        $double.Right = $rect.Left + 2 * ($rect.Right - $rect.Left)
+        $double.Bottom = $rect.Top + 2 * ($rect.Bottom - $rect.Top)
+        [Dlg]::Rescale($dialog, 192, $double)
+        $lines.Add('slider handles at 200%: ' + ((& $readHandles) -join ', '))
+        [Dlg]::Rescale($dialog, 96, $rect)
+        $lines.Add('slider handles back at 100%: ' + ((& $readHandles) -join ', '))
     }
 
     # The text the window actually holds, as code points. The dialog was
@@ -585,6 +624,16 @@ try {
     # sentence that belongs to a failing one.
     $degrees = ([regex]::Matches($transcriptText, 'U\+00B0')).Count
     Check 'the degree sign is a degree sign' ($degrees -gt 0) ("U+00B0 appears {0} among the dialog's labels" -f (Format-Count $degrees 'time' 'times'))
+
+    # Half again the gap of two pixels above and below is allowed at each scale;
+    # a handle that stays at its 100% size leaves 33 of 52 rows empty at 200%.
+    $handles = [regex]::Matches($transcriptText, '(?m)^slider handles (.+?): (\d+) of (\d+), (\d+) of (\d+)\s*$')
+    $fitting = @($handles | Where-Object {
+        $twice = if ($_.Groups[1].Value -eq 'at 200%') { 2 } else { 1 }
+        (([int] $_.Groups[3].Value - [int] $_.Groups[2].Value) -le 6 * $twice) -and
+        (([int] $_.Groups[5].Value - [int] $_.Groups[4].Value) -le 6 * $twice) })
+    Check 'the slider handles fill their row, at 100% and at 200%' ($handles.Count -eq 3 -and $fitting.Count -eq 3) `
+        ('handle and row in pixels, shear then axis: ' + (($handles | ForEach-Object { $_.Groups[1].Value + ' ' + $_.Groups[2].Value + ' of ' + $_.Groups[3].Value + ' and ' + $_.Groups[4].Value + ' of ' + $_.Groups[5].Value }) -join '; '))
 
     # --------------------------------------------------------------- where it opens
     #

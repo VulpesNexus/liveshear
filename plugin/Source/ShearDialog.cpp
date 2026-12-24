@@ -741,6 +741,22 @@ namespace
         DrawMarkLabel(dd, di, circle);
     }
 
+    /** Gives a slider a handle that fills its row and sits in the middle of it.
+        A trackbar left to itself sizes its handle once, by the size of a
+        scroll bar, and keeps it near its top edge however tall its box is. So
+        at another scale the handle stayed small and high, and a press in the
+        middle of the row missed it. With TBS_FIXEDLENGTH the length is ours to
+        set: the box less the gap the trackbar leaves above the handle, once
+        above and once below. The width follows the length. */
+    void FitHandle(HWND slider)
+    {
+        RECT box = {}, handle = {};
+        GetClientRect(slider, &box);
+        SendMessageW(slider, TBM_GETTHUMBRECT, 0, reinterpret_cast<LPARAM>(&handle));
+        const int length = box.bottom - 2 * handle.top;
+        if (length > 0) SendMessageW(slider, TBM_SETTHUMBLENGTH, static_cast<WPARAM>(length), 0);
+    }
+
     /** The trackbars. A stock trackbar paints a light channel and a chrome
         thumb from the visual styles, neither of which can be recolored by a
         message, so the two parts that show are drawn here instead. */
@@ -757,10 +773,12 @@ namespace
         if (cd->dwItemSpec == TBCD_CHANNEL)
         {
             RECT rc = cd->rc;
-            // The stock channel rectangle is taller than the groove it draws.
+            // The stock channel rectangle is taller than the groove, and at a
+            // large scale it is not quite in the middle of the handle.
+            RECT box;
+            GetClientRect(cd->hdr.hwndFrom, &box);
             const int thickness = MulDiv(3, dd->dpi, 96);
-            const int middle = (rc.top + rc.bottom) / 2;
-            rc.top = middle - thickness / 2;
+            rc.top = (box.bottom - thickness) / 2;
             rc.bottom = rc.top + thickness;
             FillSolid(cd->hdc, rc, enabled ? t.border : t.background);
             return CDRF_SKIPDEFAULT;
@@ -842,6 +860,7 @@ namespace
             const shear::layout::Rect box = shear::layout::Scale(shear::layout::kItems[i].rect, dpi);
             SetWindowPos(dd->items[i], nullptr, box.x, box.y, box.w, box.h,
                          SWP_NOZORDER | SWP_NOACTIVATE);
+            if (shear::layout::kItems[i].kind == shear::layout::kSlider) FitHandle(dd->items[i]);
             if (font != nullptr)
                 SendMessageW(dd->items[i], WM_SETFONT, reinterpret_cast<WPARAM>(font), TRUE);
         }
@@ -887,9 +906,10 @@ namespace
                       MakeLabel(hwnd, inst, L"Shear Angle", box.x, box.y, box.w, box.h); }
                 { R(kShearSlider);
                 dd->shearSlider = CreateWindowExW(0, TRACKBAR_CLASSW, L"",
-                    WS_CHILD | WS_VISIBLE | WS_TABSTOP | TBS_HORZ | TBS_NOTICKS,
+                    WS_CHILD | WS_VISIBLE | WS_TABSTOP | TBS_HORZ | TBS_NOTICKS | TBS_FIXEDLENGTH,
                     box.x, box.y, box.w, box.h, hwnd,
                     ControlId(kIdShearSlider), inst, nullptr); }
+                FitHandle(dd->shearSlider);
                 SendMessageW(dd->shearSlider, TBM_SETRANGE, TRUE,
                              MAKELPARAM(static_cast<int>(kShearMin * kScale),
                                         static_cast<int>(kShearMax * kScale)));
@@ -939,9 +959,10 @@ namespace
                                             box.x, box.y, box.w, box.h, WS_GROUP); }
                 { R(kAxisSlider);
                 dd->axisSlider = CreateWindowExW(0, TRACKBAR_CLASSW, L"",
-                    WS_CHILD | WS_VISIBLE | WS_TABSTOP | TBS_HORZ | TBS_NOTICKS,
+                    WS_CHILD | WS_VISIBLE | WS_TABSTOP | TBS_HORZ | TBS_NOTICKS | TBS_FIXEDLENGTH,
                     box.x, box.y, box.w, box.h, hwnd,
                     ControlId(kIdAxisSlider), inst, nullptr); }
+                FitHandle(dd->axisSlider);
                 SendMessageW(dd->axisSlider, TBM_SETRANGE, TRUE,
                              MAKELPARAM(static_cast<int>(kAxisMin * kScale),
                                         static_cast<int>(kAxisMax * kScale)));
