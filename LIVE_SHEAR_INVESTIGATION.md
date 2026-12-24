@@ -4,19 +4,19 @@ An investigation into why Adobe Illustrator's non-destructive Appearance system 
 
 Everything below was measured against **Adobe Illustrator 2026, version 30.7.0 (build 30.7.0.114), 64-bit, on Windows 11**, using the **Adobe Illustrator 2026 SDK, build 114**. Where a claim rests on a host measurement, the evidence file that produced it is named. Raw output lives in [docs/evidence/](docs/evidence/).
 
-The investigation produced a working plugin. Its source is in [plugin/](plugin/), and [README.md](README.md) covers building and installing it.
+The investigation produced a working plugin. Its source is in [plugin/](plugin/), and [README.md](README.md) covers installing it and [docs/BUILDING.md](docs/BUILDING.md) building it.
 
 ---
 
 ## A. Current Illustrator limitation
 
-Illustrator can shear artwork in exactly one place: *Object > Transform > Shear…*, which rewrites the geometry in place. The same command is reachable through the *Shear* tool (*O*), through *Transform Each*, and through the *Transform* panel's shear field — all of them destructive.
+Illustrator can shear artwork in exactly one place: *Object > Transform > Shear…*, which rewrites the geometry in place. The same command is reachable through the *Shear* tool and through the *Transform* panel's shear field, both destructive.
 
 The Appearance system offers *Effect > Distort & Transform > Transform*, which is the live effect internally named `Adobe Transform`. Its controls are Scale (horizontal and vertical), Move (horizontal and vertical), Rotate, Reflect X, Reflect Y, a nine-point reference-point pin, a copy count, and a Random toggle. There is no shear control, and nothing equivalent to one.
 
 So of the six degrees of freedom in a 2D affine map, the Appearance stack exposes translation (2), rotation (1), and scale (2), and omits shear (1). That is the whole of the gap.
 
-Enumerating every live effect registered with the running application — all 93 of them — confirms there is no shear effect of any kind, under any name ([docs/evidence/registry.txt](docs/evidence/registry.txt)). The only other effect that can express a shear at all is `Adobe Free Distort`, and only by accident: it stores a source quad and a destination quad, so a parallelogram destination happens to be an affine map. It has no angle input and no way to type a number.
+Enumerating every live effect registered with the running application confirms that Adobe ships no shear effect of any kind, under any name ([docs/evidence/registry.txt](docs/evidence/registry.txt), where the one *Shear* is this plugin's). The only other effect that can express a shear at all is `Adobe Free Distort`, and only by accident: it stores a source quad and a destination quad, so a parallelogram destination happens to be an affine map. It has no angle input and no way to type a number.
 
 ---
 
@@ -235,7 +235,7 @@ The case for a `Transform+` effect rests on standalone Shear composing badly wit
 
 Rebuilding Adobe's Transform effect would mean reimplementing move, scale, rotate, reflect, the nine-point pin, copies, random, stroke scaling, and corner-radius policy, and then keeping all of that in step with Adobe's behavior across versions — to gain nothing that stacking two effects does not already give. The smaller effect is the better architecture.
 
-The one thing `Transform+` would buy is a single dialog with all seven degrees of freedom in it, instead of two dialogs. That is a convenience, not a capability, and it is not worth the maintenance surface.
+The one thing `Transform+` would buy is a single dialog with all six degrees of freedom in it, instead of two dialogs. That is a convenience, not a capability, and it is not worth the maintenance surface.
 
 ---
 
@@ -271,11 +271,11 @@ From [docs/evidence/history/behavior-2026-09-13.txt](docs/evidence/history/behav
 
 ### The dialog
 
-The dialog was driven the way a person drives it, from a second process, while the scripting call that opened it was blocked ([docs/evidence/dialog.txt](docs/evidence/dialog.txt)). All four checks pass:
+The dialog was driven the way a person drives it, from a second process, while the scripting call that opened it was blocked ([docs/evidence/dialog.txt](docs/evidence/dialog.txt)). All four checks of that run passed; the linked file is the current, longer one:
 
 - the dialog opens from the Appearance panel's edit path, and **OK commits the value the slider was left on**
 - the numeric field tracks the slider: dragging to 10, 20, 30, 40 leaves it reading `10.0`, `20.0`, `30.0`, `40.0`
-- **dragging does not compound.** After moving through 10°, 20°, 30° and 40°, the artwork is 300.692 pt wide, which is exactly a single 40° shear of a 200 × 120 pt box. Each preview is derived from the unmodified source, as the brief required; the plugin's own trace shows four `Go` calls with shear = 10, 20, 30, 40, each building its matrix from scratch
+- **dragging does not compound.** After moving through 10°, 20°, 30°, and 40°, the artwork is 300.692 pt wide, which is exactly a single 40° shear of a 200 × 120 pt box. Each preview is derived from the unmodified source, as the brief required; the plugin's own trace shows four `Go` calls with shear = 10, 20, 30, 40, each building its matrix from scratch
 - **Cancel restores both the artwork and the parameter**: an effect sitting at 5° that is dragged to 35° and canceled is back at 5° with the original bounds
 - a value **typed into the numeric field** (22.5) is committed on OK
 
