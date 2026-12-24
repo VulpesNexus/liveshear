@@ -79,7 +79,21 @@ Check 'and the driven one is not started beside it' ($said -like 'Another Illust
 $script:running = @(New-FakeAi 2026)
 Check 'with only the driven version open, nothing is refused' ((Get-Refusal { Assert-NoOtherAi }) -eq 'nothing was refused') 'refused'
 
-# No tool may go around those two functions.
+# ---- which SDK an edition is built against ------------------------------
+$sdk = Join-Path ([IO.Path]::GetTempPath()) ('liveshear-sdk-' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
+$null = New-Item -ItemType Directory -Force -Path (Join-Path $sdk 'illustratorapi\illustrator')
+try {
+    [IO.File]::WriteAllLines((Join-Path $sdk 'illustratorapi\illustrator\AITypes.h'), @(
+        '#define kPluginInterfaceVersion30081    0x30000081  // AI 30.8',
+        '#define kPluginInterfaceVersion31001    0x31000001  // AI 31.0',
+        "#define kPluginInterfaceVersion`t`t`tkPluginInterfaceVersion31001"))
+    Check 'an SDK of the year asked for is taken' ((Get-Refusal { Assert-AiSdkYear $sdk 2027 }) -eq 'nothing was refused') 'refused'
+    $said = Get-Refusal { Assert-AiSdkYear $sdk 2026 }
+    Check 'an SDK of another year is refused' ($said -like 'The 2026 edition needs*this is the 2027 one*') $said
+}
+finally { [IO.Directory]::Delete($sdk, $true) }
+
+# No tool may go around the functions that find Illustrator.
 $byName = @(Get-ChildItem -Path $PSScriptRoot -Filter *.ps1 | Where-Object { $_.Name -ne 'test-helpers.ps1' } |
             Select-String -Pattern 'Stop-Process -Name', "GetActiveObject\('Illustrator\.Application'\)", 'Get-Process Illustrator[^|]*\|\s*Stop-Process' |
             ForEach-Object { '{0}:{1}' -f $_.Filename, $_.LineNumber })

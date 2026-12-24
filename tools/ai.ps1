@@ -47,6 +47,24 @@ function Assert-NoOtherAi {
     }
 }
 
+function Assert-AiSdkYear {
+    <#
+    .SYNOPSIS
+        Stops with a message when an Illustrator SDK is not the one of the
+        year asked for.
+    .DESCRIPTION
+        Read from the interface version the SDK's own headers state, 30 being
+        2026 and 31 being 2027, because the folder can have any name.
+    #>
+    param([string] $SdkRoot, [int] $Year)
+
+    $header = Join-Path $SdkRoot 'illustratorapi\illustrator\AITypes.h'
+    $line = Select-String -LiteralPath $header -Pattern '#define\s+kPluginInterfaceVersion\s+kPluginInterfaceVersion(\d\d)' | Select-Object -First 1
+    if (-not $line) { throw "The Illustrator SDK does not say which version it is for: $SdkRoot" }
+    $found = 1996 + [int] $line.Matches[0].Groups[1].Value
+    if ($found -ne $Year) { throw "The $Year edition needs the Illustrator $Year SDK, and this is the $found one: $SdkRoot" }
+}
+
 function Get-AiApp {
     [CmdletBinding()]
     param([int] $TimeoutSeconds = 180)

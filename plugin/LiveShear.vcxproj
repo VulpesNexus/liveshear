@@ -38,9 +38,14 @@
 
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
 
+  <!-- AIEdition is the year of an edition, 2026 or 2027, and gives that
+       edition's build a folder of its own. Without it nothing changes: the
+       build goes to build\Release or build\Debug. tools\build.ps1 -Year sets
+       it, after checking that the SDK is of that year. -->
   <PropertyGroup>
-    <OutDir>$(MSBuildProjectDirectory)\..\build\$(Configuration)\</OutDir>
-    <IntDir>$(MSBuildProjectDirectory)\..\build\obj\$(Configuration)\</IntDir>
+    <EditionDir Condition="'$(AIEdition)' != ''">$(AIEdition)\</EditionDir>
+    <OutDir>$(MSBuildProjectDirectory)\..\build\$(EditionDir)$(Configuration)\</OutDir>
+    <IntDir>$(MSBuildProjectDirectory)\..\build\obj\$(EditionDir)$(Configuration)\</IntDir>
     <TargetName>LiveShear</TargetName>
     <TargetExt>.aip</TargetExt>
     <LinkIncremental>false</LinkIncremental>

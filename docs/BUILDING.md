@@ -8,7 +8,7 @@ Everything here was done on Windows 11 with Visual Studio 2022. The plugin is Wi
 | --- | --- |
 | Toolchain | Visual Studio 2022, *Desktop development with C++* workload (platform toolset v143, C++17) |
 | Windows SDK | 10.0 or later, for *winres.h* and the DPI entry points |
-| Illustrator SDK | Adobe Illustrator 2026 SDK, build 114 |
+| Illustrator SDK | Adobe Illustrator 2026 SDK, build 114; for the 2027 edition, the Adobe Illustrator 2027 SDK, build 84 |
 | Python | 3.x on *PATH* — the SDK's *tools/pipl/create_pipl.py* runs as a prebuild step |
 | Architecture | x64 only |
 
@@ -22,6 +22,19 @@ $env:AI_SDK_ROOT = "<path to>\Adobe Illustrator 2026 SDK"
 `tools\build.ps1` refuses to run without *AI_SDK_ROOT* rather than guessing, and checks that the folder really is an Illustrator SDK before handing it to MSBuild. It takes `-Configuration Debug` as well; *Release* is the default and is what gets tested and shipped.
 
 The build writes *build\Release\LiveShear.aip*.
+
+### One edition for each Illustrator
+
+`-Year` builds the edition for one Illustrator version, against the SDK of that year:
+
+```powershell
+.\tools\build.ps1 -Year 2026 -SdkRoot "<path to>\Adobe Illustrator 2026 SDK"
+.\tools\build.ps1 -Year 2027 -SdkRoot "<path to>\Adobe Illustrator 2027 SDK"
+```
+
+The two go to *build\2026\Release* and *build\2027\Release*, so neither replaces the other or the build of the plain command. The script reads the year from the SDK's own headers and refuses an SDK of another year. *probe-build.ps1* takes the same `-Year` and `-SdkRoot`; it then writes its record beside that build, not into *docs/evidence*. `install.ps1 -Year 2027 -Edition` installs the edition; without `-Edition`, it installs *build\Release*.
+
+Both editions are compiled from the same source and carry the same version number.
 
 ## What the project settings are for
 

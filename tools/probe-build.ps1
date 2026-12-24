@@ -11,20 +11,28 @@
     binary carries this project's identity rather than the Adobe SDK sample
     defaults it started from, that it exports the one entry point Illustrator
     looks for, and that it contains no absolute path from the build machine.
+
+    With -Year, it does the same for the edition of that year, in the folder
+    build.ps1 -Year uses, and writes its record beside that build instead of
+    into docs\evidence, whose record is the one of the published build.
 #>
 [CmdletBinding()]
 param(
     [string] $OutPath,
-    [string] $SdkRoot = $env:AI_SDK_ROOT
+    [string] $SdkRoot = $env:AI_SDK_ROOT,
+    [ValidateSet(2026, 2027)]
+    [int] $Year
 )
 
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'ai.ps1')
 
 $repo = Split-Path -Parent $PSScriptRoot
-if (-not $OutPath) { $OutPath = Join-Path $repo 'docs\evidence\build.txt' }
+$edition = if ($Year) { "$Year\" } else { '' }
+if (-not $OutPath) { $OutPath = Join-Path $repo $(if ($Year) { "build\$Year\build.txt" } else { 'docs\evidence\build.txt' }) }
 $null = New-Item -ItemType Directory -Force -Path (Split-Path -Parent $OutPath)
-if (-not $SdkRoot) { throw 'Set AI_SDK_ROOT, or pass -SdkRoot, to point at your copy of the Adobe Illustrator 2026 SDK.' }
+if (-not $SdkRoot) { throw 'Set AI_SDK_ROOT, or pass -SdkRoot, to point at your copy of the Adobe Illustrator 2026 SDK, or of the 2027 one for -Year 2027.' }
+if ($Year) { Assert-AiSdkYear $SdkRoot $Year }
 
 $log = New-Object Collections.Generic.List[string]
 function Note([string] $line) { $log.Add($line); Write-Output $line }
@@ -65,7 +73,7 @@ foreach ($candidate in (& $vswhere -products * -requires Microsoft.Component.MSB
 }
 if (-not $msbuild) { throw 'No Visual Studio installation with both MSBuild and a C++ toolchain was found.' }
 Note ("Toolchain: MSVC {0}" -f $toolsVersion)
-Note ("SDK:       Adobe Illustrator 2026 SDK")
+Note ("SDK:       Adobe Illustrator {0} SDK" -f $(if ($Year) { $Year } else { 2026 }))
 
 # Which source this artifact came from. A release report that cannot say that
 # describes a binary nobody can identify again.
@@ -77,17 +85,17 @@ if ($commit) {
 Note ''
 
 foreach ($configuration in @('Release', 'Debug')) {
-    $output = & $msbuild (Join-Path $repo 'plugin\LiveShear.vcxproj') "/p:Configuration=$configuration" /p:Platform=x64 /v:minimal /nologo /nodeReuse:false "/p:AISDKRoot=$SdkRoot" /t:Rebuild 2>&1
+    $output = & $msbuild (Join-Path $repo 'plugin\LiveShear.vcxproj') "/p:Configuration=$configuration" /p:Platform=x64 /v:minimal /nologo /nodeReuse:false "/p:AISDKRoot=$SdkRoot" "/p:AIEdition=$(if ($Year) { $Year })" /t:Rebuild 2>&1
     $warnings = @($output | Where-Object { $_ -match ': warning ' })
     $errors = @($output | Where-Object { $_ -match ': error ' })
     Check ("{0} builds with no warnings and no errors" -f $configuration) (($warnings.Count -eq 0) -and ($errors.Count -eq 0)) ("{0} warnings, {1} errors" -f $warnings.Count, $errors.Count)
     foreach ($w in ($warnings | Select-Object -First 5)) { Note ("       " + $w) }
 }
 
-$binary = Join-Path $repo 'build\Release\LiveShear.aip'
+$binary = Join-Path $repo "build\${edition}Release\LiveShear.aip"
 # Repo-relative, because this string ends up in a file that gets committed and
 # the absolute one names the machine it was built on.
-Check 'the Release build produced a plugin' (Test-Path $binary) 'build\Release\LiveShear.aip'
+Check 'the Release build produced a plugin' (Test-Path $binary) "build\${edition}Release\LiveShear.aip"
 if (-not (Test-Path $binary)) {
     Save-ProbeResults -Path ($OutPath -replace '\.txt$', '.tsv')
     Save-ProbeTranscript -Path $OutPath -Lines $log
@@ -159,7 +167,7 @@ Check 'the working tree was clean when it was built' ($dirty.Count -eq 0) (Forma
 # Illustrator's own executable too, though, so a machine that can start
 # Illustrator already has them and the plugin adds nothing to install.
 if (Test-Path $dumpbin) {
-    $hostExe = $script:AiExe
+    $hostExe = if ($Year) { $script:AiExe -replace 'Illustrator \d{4}', "Illustrator $Year" } else { $script:AiExe }
     $ours = @((& $dumpbin /dependents $binary) -match '^\s+\S+\.dll\s*$' | ForEach-Object { $_.Trim() })
     Note ''
     Note ("Depends on: {0}" -f ($ours -join ', '))

@@ -15,6 +15,7 @@
 .EXAMPLE
     .\install.ps1
     .\install.ps1 -Year 2027
+    .\install.ps1 -Year 2027 -Edition
     .\install.ps1 -Uninstall
 #>
 [CmdletBinding()]
@@ -26,6 +27,9 @@ param(
     # build loads in both.
     [ValidateSet(2026, 2027)]
     [int] $Year = $(if ($env:AI_GENERATION) { 1996 + [int] $env:AI_GENERATION } else { 2026 }),
+    # The build that build.ps1 -Year made for that Illustrator, rather than the
+    # one in build\Release.
+    [switch] $Edition,
     [switch] $Uninstall,
     [switch] $Elevated,
     [int] $WaitMinutes = 15
@@ -35,7 +39,7 @@ $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'ai.ps1')
 
 $repo = Split-Path -Parent $PSScriptRoot
-$source = Join-Path $repo "build\$Configuration\LiveShear.aip"
+$source = Join-Path $repo ('build\{0}{1}\LiveShear.aip' -f $(if ($Edition) { "$Year\" }), $Configuration)
 
 # Where the plugin actually is, rather than where it is usually put.
 #
@@ -91,7 +95,9 @@ if ($needsElevation) {
                    '-Configuration', "`"$Configuration`"",
                    '-PluginFolder', "`"$PluginFolder`"",
                    '-WaitMinutes', "$WaitMinutes",
+                   '-Year', "$Year",
                    '-Elevated')
+    if ($Edition) { $arguments += '-Edition' }
     if ($Uninstall) { $arguments += '-Uninstall' }
     Write-Output 'Requesting administrator rights...'
     $process = Start-Process -FilePath 'powershell.exe' -ArgumentList $arguments -Verb RunAs -Wait -PassThru
