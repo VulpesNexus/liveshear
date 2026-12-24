@@ -577,7 +577,7 @@ Source: [docs/evidence/missing-plugin.tsv](evidence/missing-plugin.tsv)
 
 ## Document churn, measured against 0.1.1
 
-Illustrator dies under long runs of scripted document create/close with no third-party plugin installed at all. These rows are the three-arm comparison that says whether having this one loaded, or using it, changes that. They are labeled MEASURED rather than passed or failed, because the question is a comparison between arms and not a threshold. They were measured against 0.1.1 and not re-run for 0.1.2 or 0.1.3, whose only changes are the dialog and the About window, which no trial opens; the file is dated in its name for that reason.
+Illustrator dies under long runs of scripted document create/close with no third-party plugin installed at all. These rows are the three-arm comparison that says whether having this one loaded, or using it, changes that. They are labeled MEASURED rather than passed or failed, because the question is a comparison between arms and not a threshold. They were measured against 0.1.1 and not re-run for 0.1.2, 0.1.3, or 0.1.4, whose changes are in the dialog, the About window, and a readout for scripts, none of which a trial uses; the file is dated in its name for that reason.
 
 | # | Group | Case | Expected | Observed | Status |
 | --- | --- | --- | --- | --- | --- |

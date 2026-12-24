@@ -1,8 +1,18 @@
 # Release notes
 
-## Unreleased
+## 0.1.4
+
+**Each Illustrator has its own archive.** *LiveShear-0.1.4-Illustrator-2026.zip* is for Illustrator 2026, and *LiveShear-0.1.4-Illustrator-2027.zip* is for Illustrator 2027. With both installed, each gets its own. The two hold the same program, built against each year's SDK, and the file inside is *LiveShear.aip* in both.
+
+**Pressing *OK* without a change keeps an angle that a script stored with more precision than the dialog shows.** Clicking a slider handle without moving it keeps it too.
+
+**The Shear dialog adjusts when it is dragged to a monitor with another display scale.**
 
 **The script that sets the plugin folder leaves the other preferences alone.** *tools/sideload.ps1* could delete Illustrator preferences stored after that setting, in one sequence: *-Restore* on a machine where the setting had never been used, then a new folder before Illustrator had been opened and closed again. It no longer can. The copy of the preferences that the script makes before its first change is in `%LOCALAPPDATA%\LiveShear`. The plugin is not affected.
+
+Nothing about the geometry or the stored values changed.
+
+**What was tested:** [PENDING: the results in Illustrator 2026 and in Illustrator 2027, with the exact versions, and the dialog on a scaled monitor]. The crash comparison was not re-run, for the same reason as in 0.1.2 and 0.1.3: none of its trials reaches the code that changed. Its files still describe 0.1.1.
 
 ## 0.1.3
 

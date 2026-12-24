@@ -76,8 +76,8 @@
     two are checked against each other below, so they cannot drift. */
 #define kShearVersionMajor          0
 #define kShearVersionMinor          1
-#define kShearVersionPatch          3
-#define kShearVersionString         "0.1.3"
+#define kShearVersionPatch          4
+#define kShearVersionString         "0.1.4"
 
 #define LS_STRINGIFY2(x)            #x
 #define LS_STRINGIFY(x)             LS_STRINGIFY2(x)
