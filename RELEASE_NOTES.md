@@ -6,7 +6,7 @@
 
 **Pressing *OK* without a change keeps an angle that a script stored with more precision than the dialog shows.** Clicking a slider handle without moving it keeps it too.
 
-**The Shear dialog adjusts when it is dragged to a monitor with another display scale.**
+**The Shear dialog adjusts when it is dragged to a monitor with another display scale.** Its slider handles now fill their row at every scale. On a display above 100%, they used to stay too small and too high.
 
 **The script that sets the plugin folder leaves the other preferences alone.** *tools/sideload.ps1* could delete Illustrator preferences stored after that setting, in one sequence: *-Restore* on a machine where the setting had never been used, then a new folder before Illustrator had been opened and closed again. It no longer can. The copy of the preferences that the script makes before its first change is in `%LOCALAPPDATA%\LiveShear`. The plugin is not affected.
 
