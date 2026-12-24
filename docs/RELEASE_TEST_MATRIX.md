@@ -44,7 +44,7 @@ Source: [docs/evidence/solvers.tsv](evidence/solvers.tsv)
 
 ## Arithmetic
 
-The affine algebra and the exact extent of a cubic Bezier, compiled against stub types and run without Illustrator. It covers the bounds fallback, which only runs when the host refuses to measure art itself and therefore cannot be reached on demand from a host test.
+The affine algebra and the exact extent of a cubic Bezier, compiled against stub types and run without Illustrator. The effect measures every path with this code before it asks the host anything, so an error here would move the reference point.
 
 | # | Group | Case | Expected | Observed | Status |
 | --- | --- | --- | --- | --- | --- |

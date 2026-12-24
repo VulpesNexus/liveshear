@@ -15,12 +15,10 @@
 //  into. Pure arithmetic: no suites, no art handles, nothing that needs a
 //  running Illustrator.
 //
-//  This is here rather than inside ShearBounds.cpp because it is the part of
-//  the bounds fallback that only runs when the host refuses to measure the art
-//  itself -- which, on the versions tested, it does not always do. Code that
-//  only runs in a situation you cannot reliably create is code nobody has
-//  checked, so it lives in a header that a standalone test can include against
-//  a handful of stub types. See tools/mathtest.
+//  This is here rather than inside ShearBounds.cpp because every path the
+//  effect shears is measured with it, and an error here would move the
+//  reference point. In a header of its own, a standalone test can include it
+//  against a handful of stub types. See tools/mathtest.
 
 #ifndef __SHEARCURVE_H__
 #define __SHEARCURVE_H__

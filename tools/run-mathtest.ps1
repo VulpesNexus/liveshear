@@ -7,9 +7,8 @@
     The plugin's pure headers -- the affine algebra and the exact extent of a
     cubic Bezier -- are compiled against a handful of stub types and checked
     against brute-force sampling and against the invariants they are supposed
-    to hold. It takes a second, and it covers the one code path that only runs
-    when Illustrator refuses to measure art itself, which is not a condition
-    that can be arranged on demand.
+    to hold. It takes a second, and it covers the code that finds the reference
+    point of every path.
 
     Needs only a Visual Studio C++ toolchain.
 #>

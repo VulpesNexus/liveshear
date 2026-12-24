@@ -65,8 +65,8 @@ namespace introspect
                                 bool copy, bool objects, bool patterns);
 
     /** Geometric bounds of every selected object by each available route,
-        so the fallback that walks the art can be held against the host's own
-        answer even on artwork where the host answers first. */
+        so the box the effect computes by walking the art can be held against
+        the host's own answer. */
     std::string DumpSelectionBounds();
     std::string DumpBoundsFlags();
 

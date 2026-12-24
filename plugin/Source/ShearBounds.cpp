@@ -90,8 +90,7 @@ namespace
     }
 
     /** Walks the art ourselves. Paths are measured exactly from their segments;
-        anything else is asked of the host one leaf at a time, which is a
-        smaller request than the one it refused for the whole tree. */
+        anything else is asked of the host one leaf at a time. */
     void ComputeBounds(AIArtHandle art, Box* box, int depth)
     {
         if (art == nullptr || depth > kMaxDepth) return;

@@ -5,13 +5,13 @@
 //  suite measures it there. Two things still want a test that does not need a
 //  running Illustrator.
 //
-//  The first is the Bezier extent code, which only runs when the host refuses
-//  to measure the art itself. That refusal cannot be arranged on demand, so
-//  without this the code would ship having never been exercised.
+//  The first is the Bezier extent code, which measures every path the effect
+//  shears. A small error in it would move the reference point by an amount a
+//  host test could miss, and brute-force sampling here cannot.
 //
 //  The second is the sanitizing of angles. It is easy to check by measurement
 //  that 90 degrees comes out as 89; it is not easy to arrange for a NaN to
-//  arrive from Illustrator, and a release must not depend on a defence nobody
+//  arrive from Illustrator, and a release must not depend on a defense nobody
 //  has ever seen work.
 //
 //  The real headers are compiled here, unmodified, against a stub that
@@ -56,9 +56,10 @@ namespace
         return p;
     }
 
-    /** Where a cubic actually goes, by brute force. Ten thousand samples of a
-        smooth curve bound it to well under a millionth of a point, which is
-        far tighter than the exact solution needs to be checked to. */
+    /** Where a cubic actually goes, by brute force. A hundred thousand
+        samples of a smooth curve bound it to well under a millionth of a
+        point, which is far tighter than the exact solution needs to be checked
+        to. */
     void SampleCubic(const AIRealPoint& p0, const AIRealPoint& p1,
                      const AIRealPoint& p2, const AIRealPoint& p3,
                      double* left, double* right, double* bottom, double* top)
@@ -394,10 +395,10 @@ int main()
     // ---- the dialog layout at display scales there is no monitor for -----
     //
     // The dialog is measured on a 96-dpi display, which is the only kind
-    // available here, so what happens at 125, 150 or 200 percent cannot be
+    // available here, so what happens at 125, 150, or 200 percent cannot be
     // looked at. It can be computed. Every control's box comes from one table
     // and is multiplied through one function, so the question "does anything
-    // fall out of the window, land on top of its neighbour, or shrink below a
+    // fall out of the window, land on top of its neighbor, or shrink below a
     // usable size" is arithmetic, and arithmetic can be checked.
     //
     // This is not the same as having seen it: font substitution, and the
