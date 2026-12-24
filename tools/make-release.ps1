@@ -4,7 +4,7 @@
 
 .DESCRIPTION
     Produces dist\LiveShear-<version>.zip containing the plugin, the README, the
-    licence text, the release notes, and the list of known limitations, and
+    license text, the release notes, and the list of known limitations, and
     leaves the symbol file beside it in dist\symbols rather than inside the
     archive.
 
@@ -21,6 +21,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'ai.ps1')
 
 $repo = Split-Path -Parent $PSScriptRoot
 $dist = Join-Path $repo 'dist'
@@ -54,7 +55,7 @@ if (-not $version) { throw 'The binary has no file version.' }
 
 # --- no developer paths ---------------------------------------------------
 $bytes = [IO.File]::ReadAllBytes($binary)
-$ascii = [Text.Encoding]::ASCII.GetString($bytes)
+$ascii = ConvertTo-BinaryText $bytes
 # Derived from where this actually is rather than from a list of folder names
 # somebody once had. An earlier version hard-coded the first word of the
 # developer's own directory, in the file whose whole job is keeping the
@@ -63,7 +64,7 @@ $ascii = [Text.Encoding]::ASCII.GetString($bytes)
 # folder in order to explain why you should not name it still names it.
 $patterns = @('[A-Za-z]:\\Users[ -~]{0,120}', '[A-Za-z]:\\Documents and Settings[ -~]{0,120}')
 foreach ($secret in @($repo, $env:USERPROFILE, (Split-Path -Parent $repo))) {
-    if ($secret) { $patterns += [regex]::Escape($secret) + '[ -~]{0,120}' }
+    if ($secret) { $patterns += Get-BinaryPatterns $secret | ForEach-Object { $_ + '[ -~]{0,120}' } }
 }
 # The account name, but only as a whole word. Without the boundaries a short
 # account name turns up inside ordinary English: one here is a prefix of
@@ -130,13 +131,13 @@ if (Test-Path $buildRecord) {
         $stale | ForEach-Object {
             Write-Output ("  stale: {0}  written {1}" -f $_.Name, $_.LastWriteTime.ToString('yyyy-MM-dd HH:mm:ss'))
         }
-        $message = "{0} evidence file(s) predate the build in docs\evidence\build.txt, so the matrix would " +
+        $message = "{0} the build in docs\evidence\build.txt, so the matrix would " +
                    "describe a binary this archive does not contain. Re-run those probes. If a file is an " +
                    "older run kept for the record and nothing cites it as current, move it to " +
                    "docs\evidence\history\ with its date in the filename instead. Only add a file to the " +
                    "exempt list in this script if it does not describe the plugin binary at all; being " +
                    "slow or run by hand does not qualify."
-        throw ($message -f $stale.Count)
+        throw ($message -f (Format-Count $stale.Count 'evidence file predates' 'evidence files predate'))
     }
     Write-Output 'Evidence checked: every probe result postdates the build it describes.'
 }

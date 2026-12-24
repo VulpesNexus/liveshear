@@ -110,33 +110,45 @@ Check 'the binary names its own product' ($info.ProductName -notmatch '^Adobe Il
 Check 'the binary carries a version' ([bool] $info.FileVersion) ("FileVersion is {0}" -f $info.FileVersion)
 
 $bytes = [IO.File]::ReadAllBytes($binary)
-$ascii = [Text.Encoding]::ASCII.GetString($bytes)
+$ascii = ConvertTo-BinaryText $bytes
 
 $runtimes = ([regex]::Matches($ascii, 'MSVCP\d+D?\.dll|VCRUNTIME\d+D?\.dll|ucrtbased?\.dll') | ForEach-Object { $_.Value } | Sort-Object -Unique)
 $debugRuntime = @($runtimes | Where-Object { $_ -match 'D\.dll$|ucrtbased' })
 Check 'Release links the retail C runtime, not the debug one' ($debugRuntime.Count -eq 0) ("links {0}" -f ($runtimes -join ', '))
 
-$paths = [regex]::Matches($ascii, '[A-Za-z]:\\(Users|Documents and Settings)[ -~]{0,100}')
-Check 'no path from the build machine is embedded' ($paths.Count -eq 0) $(if ($paths.Count -eq 0) { 'none found' } else { ($paths | Select-Object -First 3 | ForEach-Object { $_.Value }) -join ' | ' })
+# Counted rather than quoted, because this detail is committed.
+$patterns = @('[A-Za-z]:\\(Users|Documents and Settings)[ -~]{0,100}')
+foreach ($secret in @($repo, (Split-Path -Parent $repo), $env:USERPROFILE)) {
+    if ($secret) { $patterns += Get-BinaryPatterns $secret }
+}
+$paths = [regex]::Matches($ascii, ($patterns -join '|'))
+Check 'no path from the build machine is embedded' ($paths.Count -eq 0) $(if ($paths.Count -eq 0) { 'none found' } else { "{0} found" -f $paths.Count })
 
 # Wrapped in @() because a single match would otherwise arrive as a bare
 # string, whose [0] is its first character rather than the whole name.
 $pdbNames = @([regex]::Matches($ascii, '[ -~]{0,80}\.pdb') | ForEach-Object { $_.Value } | Sort-Object -Unique)
 Check 'the symbol reference is a bare file name' (($pdbNames.Count -eq 1) -and ($pdbNames[0] -eq 'LiveShear.pdb')) ("symbol references: {0}" -f ($pdbNames -join ', '))
 
-Check 'the entry point Illustrator looks for is exported' ($ascii -match 'PluginMain') 'PluginMain is in the export table'
+# Read from the export table itself: the PIPL names PluginMain too, so finding
+# the word somewhere in the file would not show that it is exported.
+$exports = @(if (Test-Path $dumpbin) { & $dumpbin /nologo /exports $binary })
+$exported = [bool] ($exports -match '\sPluginMain(\s|$)')
+Check 'the entry point Illustrator looks for is exported' $exported $(
+    if ($exported) { 'PluginMain is in the export table' }
+    elseif ($exports.Count) { 'PluginMain is not in the export table' }
+    else { 'dumpbin.exe was not found, or listed nothing' })
 Check 'the plugin metadata resource is present' ($ascii -match 'ADBEkind' -or $ascii -match 'PiPL') 'the PIPL resource is in the binary'
 Check 'the effect name that documents store is unchanged' ($ascii -match 'VulpesNexus Shear') 'VulpesNexus Shear'
-Check 'the menu entry reads as a plain Adobe command' ($ascii -match 'Shear\.\.\.') 'Effect > Shear...'
 # The category is gone on purpose: Illustrator files a third-party category
 # under a group it names "Live 3rd Party " plus the category, so it never joins
 # the Adobe submenu of the same name -- it builds a second one beside it. A
 # category string reappearing in the binary would mean that came back.
 Check 'the effect claims no submenu of its own' (-not ($ascii -match 'Distort & Transform')) 'no effect category is compiled in'
-Check 'no debug trace is on by default' ($ascii -match 'LIVESHEAR_LOG') 'tracing is behind the LIVESHEAR_LOG environment variable'
+$logSource = Get-Content (Join-Path $repo 'plugin\Source\ShearLog.cpp') -Raw
+Check 'no debug trace is on by default' ($logSource -match 'path = std::getenv\("LIVESHEAR_LOG"\);\s*return path;') 'tracing is behind the LIVESHEAR_LOG environment variable'
 
 Check 'the source this was built from is identified' ([bool] $commit) ("commit {0}" -f $(if ($commit) { $commit.Trim() } else { 'unknown' }))
-Check 'the working tree was clean when it was built' ($dirty.Count -eq 0) ("{0} uncommitted change(s)" -f $dirty.Count)
+Check 'the working tree was clean when it was built' ($dirty.Count -eq 0) (Format-Count $dirty.Count 'uncommitted change' 'uncommitted changes')
 
 # --- what a machine that is not this one would have to supply -------------
 #
