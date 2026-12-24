@@ -113,7 +113,9 @@ function Write-Prefs([string] $text) {
 
 function Get-PluginsBlock([string] $text) {
     # /plugins [ <count><CRLF><TAB><hex>...<CRLF>]<CRLF>
-    $m = [regex]::Match($text, "/plugins \[ (\d+)\r\n(.*?)\r\n\]\r\n", [Text.RegularExpressions.RegexOptions]::Singleline)
+    # Only hex and white space may stand between the brackets, so a match can
+    # never run on into the entries that follow.
+    $m = [regex]::Match($text, "/plugins \[ (\d+)\r\n([0-9a-fA-F\s]*?)\r\n\t*\]\r\n")
     if (-not $m.Success) { return $null }
     $hex = ($m.Groups[2].Value -replace "[^0-9a-fA-F]", '')
     $bytes = New-Object byte[] ($hex.Length / 2)
@@ -128,7 +130,7 @@ function Get-PluginsBlock([string] $text) {
 }
 
 function New-PluginsBlock([string] $folder) {
-    if (-not $folder) { return "/plugins [ 0`r`n`r`n`t]`r`n" }
+    if (-not $folder) { return "/plugins [ 0`r`n`r`n]`r`n" }
     $bytes = [Text.Encoding]::UTF8.GetBytes($folder)
     $hex = ($bytes | ForEach-Object { $_.ToString('x2') }) -join ''
     $lines = New-Object Collections.Generic.List[string]
@@ -157,7 +159,7 @@ switch ($PSCmdlet.ParameterSetName) {
             Write-Output "Additional Plug-ins Folder: $current"
             if (Test-Path $current) {
                 $found = @(Get-ChildItem -Path $current -Filter *.aip -Recurse -ErrorAction SilentlyContinue)
-                Write-Output ("  the folder exists and holds {0} plugin(s): {1}" -f $found.Count, (($found | ForEach-Object { $_.Name }) -join ', '))
+                Write-Output ("  the folder exists and holds {0} {1}: {2}" -f $found.Count, $(if ($found.Count -eq 1) { 'plugin' } else { 'plugins' }), (($found | ForEach-Object { $_.Name }) -join ', '))
             }
             else { Write-Output '  the folder does not exist, so Illustrator loads nothing extra' }
         }

@@ -326,6 +326,51 @@ function Format-AiNumber {
     $Value.ToString('R', [Globalization.CultureInfo]::InvariantCulture)
 }
 
+function Format-Count {
+    <#
+    .SYNOPSIS
+        A count and its noun, in the form the count asks for: "1 object",
+        "2 objects".
+    #>
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory, Position = 0)] [int] $Count,
+        [Parameter(Mandatory, Position = 1)] [string] $One,
+        [Parameter(Mandatory, Position = 2)] [string] $Many
+    )
+    if ($Count -eq 1) { "$Count $One" } else { "$Count $Many" }
+}
+
+#  Looking for a path inside a binary.
+#
+#  Decoding the binary as ASCII turns every byte above 127 into a question
+#  mark, so a folder name with one accent or dash in it can never match. Read
+#  as Latin-1 every byte stays one character, and the text looked for is put
+#  through the same reading, once for each encoding it could be stored in.
+
+function ConvertTo-BinaryText {
+    <#
+    .SYNOPSIS
+        A binary as text to search: one character per byte, nothing lost.
+    #>
+    [CmdletBinding()]
+    param([Parameter(Mandatory, Position = 0)] [byte[]] $Bytes)
+    [Text.Encoding]::GetEncoding(28591).GetString($Bytes)
+}
+
+function Get-BinaryPatterns {
+    <#
+    .SYNOPSIS
+        Regular expressions that find a text in what ConvertTo-BinaryText
+        returns: as UTF-8, in the system code page, and as UTF-16.
+    #>
+    [CmdletBinding()]
+    param([Parameter(Mandatory, Position = 0)] [string] $Text)
+    foreach ($encoding in @([Text.Encoding]::UTF8, [Text.Encoding]::Default, [Text.Encoding]::Unicode)) {
+        [regex]::Escape((ConvertTo-BinaryText $encoding.GetBytes($Text)))
+    }
+}
+
 #  Keeping the machine out of the evidence.
 #
 #  Probes print paths, and the paths on a development machine name the person
@@ -460,7 +505,7 @@ function Get-AiAdditionalPluginFolder {
 
     $latin1 = [Text.Encoding]::GetEncoding(28591)
     $text = $latin1.GetString([IO.File]::ReadAllBytes($prefs))
-    $m = [regex]::Match($text, "/plugins \[ (\d+)\r\n(.*?)\r\n\]\r\n", [Text.RegularExpressions.RegexOptions]::Singleline)
+    $m = [regex]::Match($text, "/plugins \[ (\d+)\r\n([0-9a-fA-F\s]*?)\r\n\t*\]\r\n")
     if (-not $m.Success) { return '' }
     $hex = ($m.Groups[2].Value -replace '[^0-9a-fA-F]', '')
     if ($hex.Length -lt 2) { return '' }
