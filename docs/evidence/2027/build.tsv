@@ -13,7 +13,7 @@ build	release build	the plugin metadata resource is present	the artifact is fit 
 build	release build	the effect name that documents store is unchanged	the artifact is fit to ship	VulpesNexus Shear	PASS
 build	release build	the effect claims no submenu of its own	the artifact is fit to ship	no effect category is compiled in	PASS
 build	release build	no debug trace is on by default	the artifact is fit to ship	tracing is behind the LIVESHEAR_LOG environment variable	PASS
-build	release build	the source this was built from is identified	the artifact is fit to ship	commit 6d89879c29d7ece32c94004982009931bdac1bc1	PASS
+build	release build	the source this was built from is identified	the artifact is fit to ship	commit 6f4f3d5dc8b87507aaa8ad936d46ebab95b315b1	PASS
 build	release build	the working tree was clean when it was built	the artifact is fit to ship	0 uncommitted changes	PASS
 build	release build	nothing is linked but Windows and the C runtime	the artifact is fit to ship	no SDK, developer, or test-harness DLL is named	PASS
 build	release build	the C runtime it needs is one Illustrator already needs	the artifact is fit to ship	Illustrator.exe names the same MSVCP140.dll, VCRUNTIME140.dll, VCRUNTIME140_1.dll, so no redistributable has to be installed for the plugin	PASS

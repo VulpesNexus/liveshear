@@ -1,10 +1,10 @@
 Live Shear -- the built artifact
-Run at 2026-12-24 19:46:23
+Run at 2026-12-24 22:33:36
 Windows 10.0.26200.0
 
 Toolchain: MSVC 14.44.35207
 SDK:       Adobe Illustrator 2027 SDK
-Commit:    6d89879c29d7ece32c94004982009931bdac1bc1
+Commit:    6f4f3d5dc8b87507aaa8ad936d46ebab95b315b1
 
 [PASS] Release builds with no warnings and no errors
        0 warnings, 0 errors
@@ -18,8 +18,8 @@ Company:        VulpesNexus
 Product:        Shear for Illustrator
 Description:    Non-destructive Shear effect for Adobe Illustrator
 Copyright:      Copyright (C) 2026 Vixen420. GPL-3.0-or-later, with an Adobe Illustrator SDK linking exception.
-Size:           210 432 bytes
-SHA-256:        DEE698BF74B1D05BE09A5B5F6092F775CACCABBED91F08712097665CCA003E45
+Size:           210 944 bytes
+SHA-256:        8AE049FF290CE2F24D299E8E1FF263DC11BEC85437F600560FAE42A1C4E129C5
 
 [PASS] the binary does not claim Adobe as its publisher
        CompanyName is VulpesNexus
@@ -44,7 +44,7 @@ SHA-256:        DEE698BF74B1D05BE09A5B5F6092F775CACCABBED91F08712097665CCA003E45
 [PASS] no debug trace is on by default
        tracing is behind the LIVESHEAR_LOG environment variable
 [PASS] the source this was built from is identified
-       commit 6d89879c29d7ece32c94004982009931bdac1bc1
+       commit 6f4f3d5dc8b87507aaa8ad936d46ebab95b315b1
 [PASS] the working tree was clean when it was built
        0 uncommitted changes
 
