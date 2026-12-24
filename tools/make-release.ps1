@@ -161,7 +161,52 @@ foreach ($edition in $editions) {
                    "slow or run by hand does not qualify."
         throw ($message -f (Format-Count $stale.Count 'evidence file predates' 'evidence files predate'), $edition.Record)
     }
-    Write-Output 'Evidence checked: every probe result postdates the build it describes.'
+    # --- the evidence is complete, and nothing in it failed -------------------
+    #
+    # A probe that never ran leaves nothing that could be stale. Illustrator 2027
+    # has a folder of its own, which starts almost empty, so what has to be there
+    # comes from the list the test matrix is made from, and from the raw
+    # measurements that list does not name.
+    $list = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'make-test-matrix.py'))
+    $needed = @([regex]::Matches($list, '(?m)^ *\("([\w.-]+\.tsv)",') | ForEach-Object { $_.Groups[1].Value })
+    if ($needed.Count -lt 20) { throw 'The list of results in tools\make-test-matrix.py could not be read.' }
+    $needed += 'anchor.tsv', 'release-matrix.tsv', 'effect-matrix.tsv', 'theme.tsv'
+    $missing = @($needed | Where-Object {
+        $path = Join-Path $edition.Evidence $_
+        -not (Test-Path $path) -or @([IO.File]::ReadAllLines($path) | Where-Object { $_ }).Count -lt 2
+    })
+    if ($missing.Count) {
+        $missing | ForEach-Object { Write-Output ("  missing or empty: " + $_) }
+        throw ("{0} missing for Illustrator {1}. Run the suite and the four probes it leaves out with AI_GENERATION set to {2}." -f
+               (Format-Count $missing.Count 'result file is' 'result files are'), $edition.Year, ($edition.Year - 1996))
+    }
+    # Every other word in the status column says that something is not right.
+    $fine = 'PASS', 'EXPECTED', 'MEASURED', 'INCONCLUSIVE', 'NOT DISCRIMINATING', 'UNTESTED'
+    $failed = @(foreach ($file in Get-ChildItem (Join-Path $edition.Evidence '*.tsv')) {
+        $rows = @([IO.File]::ReadAllLines($file.FullName) | Where-Object { $_ })
+        $head = $rows[0].Split("`t")
+        $status = [Array]::IndexOf($head, 'status')
+        if ($status -lt 0) { continue }
+        $case = [Array]::IndexOf($head, 'case')
+        foreach ($row in ($rows | Select-Object -Skip 1)) {
+            $cells = $row.Split("`t")
+            if ($fine -notcontains $cells[$status]) { '{0}: {1} ({2})' -f $file.Name, $cells[$case], $cells[$status] }
+        }
+    })
+    if ($failed.Count) {
+        $failed | Select-Object -First 10 | ForEach-Object { Write-Output ("  failed: " + $_) }
+        throw ("{0} failed against the plugin for Illustrator {1}." -f (Format-Count $failed.Count 'check' 'checks'), $edition.Year)
+    }
+    $newest = (Get-ChildItem (Join-Path $edition.Evidence '*.tsv') | Measure-Object -Property LastWriteTimeUtc -Maximum).Maximum
+    $matrix = 'docs\RELEASE_TEST_MATRIX{0}.md' -f $(if ($edition.Year -eq 2026) { '' } else { "_$($edition.Year)" })
+    if (-not (Test-Path (Join-Path $repo $matrix)) -or (Get-Item (Join-Path $repo $matrix)).LastWriteTimeUtc -lt $newest) {
+        throw "$matrix is missing or older than the results it is made from. Run tools\make-test-matrix.py again."
+    }
+    Write-Output 'Evidence checked: complete, newer than the build it describes, and without a failed check.'
+
+    # --- the source on the release page is the source of this binary ----------
+    & git -C $repo diff --quiet $edition.Commit -- plugin
+    if ($LASTEXITCODE -ne 0) { throw "plugin\ has changed since commit $($edition.Commit), which the $($edition.Year) plugin was built from." }
 }
 
 if ($editions[0].Commit -ne $editions[1].Commit -or $editions[0].Version -ne $editions[1].Version) {

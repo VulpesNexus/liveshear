@@ -84,7 +84,7 @@ Tracing is off when the variable is unset, which is the normal case.
 
 ## Running the tests
 
-Six of them need no Illustrator at all. *probe-build.ps1* rebuilds both configurations from clean and inspects the binary; *run-mathtest.ps1* compiles the arithmetic under the effect against a handful of stub types and checks it against brute-force sampling; *test-solvers.py* checks the scripts that turn measurements into verdicts; *probe-about-placement.ps1* checks where the About window opens, with a plain window standing in for the host; *test-sideload.ps1* checks the edit *sideload.ps1* makes to the preferences; and *test-helpers.ps1* checks the search for build-machine paths in the binary, and that the tools act only on the Illustrator they drive.
+Six of them need no Illustrator at all. *probe-build.ps1* rebuilds both configurations from clean and inspects the binary; *run-mathtest.ps1* compiles the arithmetic under the effect against a handful of stub types and checks it against brute-force sampling; *test-solvers.py* checks the scripts that turn measurements into verdicts; *probe-about-placement.ps1* checks where the About window opens, with a plain window standing in for the host; *test-sideload.ps1* checks the edit *sideload.ps1* makes to the preferences; and *test-helpers.ps1* checks the search for build-machine paths in the binary, and that the tools act only on the Illustrator they drive and answer only its warnings.
 
 ```powershell
 .\tools\probe-build.ps1          # warnings, identity, linkage, embedded paths
@@ -187,7 +187,7 @@ And pack both:
 .\tools\make-release.ps1                         # one archive for each Illustrator, from the files that were tested
 ```
 
-*make-release.ps1* builds nothing. It refuses a plugin that is missing or is not the one its own year's build record names, any evidence file older than that record, and any text that still has a `[PENDING` note where a result belongs. The suite does not run those four probes. If Illustrator dies during the effect matrix, run it in groups with `-Case`, each in a fresh Illustrator, and join the rows under one header.
+*make-release.ps1* builds nothing. It refuses a plugin that is missing or is not the one its own year's build record names, any evidence file older than that record, a result file that is missing or holds a failed check, a test matrix older than its results, source in *plugin* that changed after the build, and any text that still has a `[PENDING` note where a result belongs. The suite does not run those four probes. If Illustrator dies during the effect matrix, run it in groups with `-Case`, each in a fresh Illustrator, and join the rows under one header.
 
 What ties the artifact to the source is *tools/probe-build.ps1* recording the commit it built at and whether the working tree was clean, in *evidence/build.txt* and *evidence/2027/build.txt*, alongside the hash of what came out. Everything after that step uses that same file.
 
