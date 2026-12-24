@@ -676,6 +676,14 @@ try {
     foreach ($t in $transcript) { Note ("       " + $t) }
     Check 'pressing OK without a change keeps the precision a script stored' ((Near (StoredAngle) 18.25 0.001) -and (Near (StoredAxis) 37.25 0.001)) ("18.25 along 37.25 was stored; after OK the effect holds " + (StoredAngle) + " along " + (StoredAxis))
 
+    # A click on the slider's handle that does not move it sends the dialog the
+    # same message as the end of a drag, with the position it already had.
+    New-Case 18.25 37.25
+    $transcript = Invoke-Dialog -Button 'ok' -Angles 18.3
+    Note 'driver transcript (the handle clicked, not moved):'
+    foreach ($t in $transcript) { Note ("       " + $t) }
+    Check 'clicking the slider handle without moving it keeps it too' ((Near (StoredAngle) 18.25 0.001) -and (Near (StoredAxis) 37.25 0.001)) ("18.25 along 37.25 was stored; after the click and OK the effect holds " + (StoredAngle) + " along " + (StoredAxis))
+
     New-Case 5
     $transcript = Invoke-Dialog -Button 'ok' -TypeInto '95'
     Note 'driver transcript (typed past the limit):'

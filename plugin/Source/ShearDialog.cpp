@@ -234,18 +234,14 @@ namespace
     {
         if (dd->updating) return;
         dd->updating = true;
-        if (isShear)
-        {
-            const int pos = static_cast<int>(SendMessageW(dd->shearSlider, TBM_GETPOS, 0, 0));
-            dd->state->shearAngle = static_cast<double>(pos) / kScale;
-            SetEditValue(dd->shearEdit, dd->state->shearAngle);
-        }
-        else
-        {
-            const int pos = static_cast<int>(SendMessageW(dd->axisSlider, TBM_GETPOS, 0, 0));
-            dd->state->axisAngle = static_cast<double>(pos) / kScale;
-            SetEditValue(dd->axisEdit, dd->state->axisAngle);
-        }
+        const HWND slider = isShear ? dd->shearSlider : dd->axisSlider;
+        double& held = isShear ? dd->state->shearAngle : dd->state->axisAngle;
+        const int pos = static_cast<int>(SendMessageW(slider, TBM_GETPOS, 0, 0));
+        // A click on the handle comes here too, whether or not it moved, so a
+        // handle still where the angle put it leaves a stored angle as it is.
+        const double v = static_cast<double>(pos) / kScale;
+        if (!shear::ReadsTheSame(held, v)) held = v;
+        SetEditValue(isShear ? dd->shearEdit : dd->axisEdit, held);
         dd->updating = false;
         Republish(dd);
     }
