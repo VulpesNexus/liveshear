@@ -97,7 +97,7 @@ python .\tools\test-solvers.py   # the scripts that judge
 
 The arithmetic test exists because the effect measures paths itself, from their Bézier segments, before it asks the host anything, so an error there would move the reference point of every path. Here it is checked against brute-force sampling.
 
-The rest of the suite drives a real Illustrator over COM; there is no mock. It drives Illustrator 2026, or Illustrator 2027 when the environment variable `AI_GENERATION` is `31`, and it quits and restarts that version without saving, so save your work there first. A session of the other version is never quit or ended: while one is open, the tools do not start Illustrator, and a tool that has to restart it stops with a message. Start Illustrator, then:
+The rest of the suite drives a real Illustrator over COM; there is no mock. It drives Illustrator 2026, or Illustrator 2027 when the environment variable `AI_GENERATION` is `31`, and it quits and restarts that version without saving, so save your work there first. A session of the other version is never quit or ended: while one is open, the tools do not start Illustrator, and a tool that has to restart it stops with a message. Two probes take the foreground: *probe-dialog.ps1* presses *Shift* once, and *probe-gpu.ps1* presses *Ctrl+E*. With the environment variable `LIVESHEAR_QUIET` set to `1`, they do neither: arrow keys are only posted to the dialog, and the preview mode is switched by menu command or not at all. Start Illustrator, then:
 
 ```powershell
 .\tools\probe-release.ps1        # every art type against the native shear command

@@ -93,7 +93,10 @@ Note ''
 $proc = Get-AiProcess
 $hwnd = $proc.MainWindowHandle
 $shell = New-Object -ComObject WScript.Shell
-$shell.AppActivate($proc.Id) | Out-Null
+# With LIVESHEAR_QUIET set to 1, the foreground and the keyboard stay with
+# whoever has them.
+$quiet = $env:LIVESHEAR_QUIET -eq '1'
+if (-not $quiet) { $shell.AppActivate($proc.Id) | Out-Null }
 Start-Sleep -Milliseconds 800
 
 Js "LS.clear(); LS.target = LS.fixtures['spike'](); LS.selectOnly(LS.target);" | Out-Null
@@ -125,7 +128,7 @@ $switched = $null
 # Keystrokes go to whatever has focus, so they are only sent once Illustrator
 # has confirmed it has it. Sending Ctrl+E at whatever happened to be in front
 # would be a rude way to find that out.
-$focused = $shell.AppActivate($proc.Id)
+$focused = -not $quiet -and $shell.AppActivate($proc.Id)
 Start-Sleep -Milliseconds 800
 if ($focused) {
     $shell.SendKeys('^e')
@@ -133,10 +136,12 @@ if ($focused) {
     if ((Get-Title) -ne $titleBefore) { $switched = 'the Ctrl+E shortcut' }
 }
 else {
-    Note 'Illustrator would not come to the front, so the keyboard shortcut was not tried.'
+    Note $(if ($quiet) { 'A quiet run does not bring Illustrator to the front, so the keyboard shortcut was not tried.' }
+           else { 'Illustrator would not come to the front, so the keyboard shortcut was not tried.' })
 }
+$commands = @('GPU Preview', 'CPU Preview', 'gpuPreview', 'cpuPreview', 'Preview on CPU', 'Preview on GPU')
 if (-not $switched) {
-    foreach ($command in @('GPU Preview', 'CPU Preview', 'gpuPreview', 'cpuPreview', 'Preview on CPU', 'Preview on GPU')) {
+    foreach ($command in $commands) {
         try { Js ("app.executeMenuCommand('{0}');" -f $command) | Out-Null } catch { }
         Js 'app.redraw();' | Out-Null
         Start-Sleep -Milliseconds 700
@@ -156,7 +161,14 @@ if ($switched) {
     # expected; a large one would mean the geometry itself came out different.
     $ok = $diff -ge 0 -and $diff -lt 0.02
     Add-ProbeResult -Group 'preview mode' -Case 'GPU and CPU preview draw the same sheared artwork' -Expected 'no more than a couple of percent of pixels differ, from antialiasing' -Observed ("{0:P3} differ; switched with {1}" -f [Math]::Max($diff, 0), $switched) -Status $(if ($ok) { 'PASS' } else { 'FAIL' })
-    if ($shell.AppActivate($proc.Id)) {
+    if ($quiet) {
+        foreach ($command in $commands) {
+            if ((Get-Title) -eq $titleBefore) { break }
+            try { Js ("app.executeMenuCommand('{0}');" -f $command) | Out-Null } catch { }
+            Start-Sleep -Milliseconds 700
+        }
+    }
+    elseif ($shell.AppActivate($proc.Id)) {
         Start-Sleep -Milliseconds 600
         $shell.SendKeys('^e')
         Start-Sleep -Milliseconds 1200
@@ -165,7 +177,7 @@ if ($switched) {
 }
 else {
     Note ''
-    Note ("The preview mode could not be switched. The window title stayed {0}, which names the mode Illustrator is drawing in, and neither the Ctrl+E shortcut nor any candidate menu command changed it." -f $titleBefore)
+    Note ("The preview mode could not be switched. The window title stayed {0}, which names the mode Illustrator is drawing in, and {1}." -f $titleBefore, $(if ($quiet) { "no candidate menu command changed it; a quiet run does not press Ctrl+E" } else { "neither the Ctrl+E shortcut nor any candidate menu command changed it" }))
     Note 'GPU preview needs supported hardware and is absent when the machine has none, so on this machine there is only one preview path and the comparison cannot be made. It is recorded as untested rather than as agreement.'
     Add-ProbeResult -Group 'preview mode' -Case 'GPU and CPU preview draw the same sheared artwork' -Expected 'no more than a couple of percent of pixels differ, from antialiasing' -Observed ("the mode never changed; the window title stayed {0}" -f $titleBefore) -Status 'UNTESTED'
 }

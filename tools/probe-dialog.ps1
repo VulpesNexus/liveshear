@@ -40,6 +40,10 @@ param(
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'ai.ps1')
 
+# With LIVESHEAR_QUIET set to 1, the foreground and the keyboard stay with
+# whoever has them. The driver job inherits the variable.
+$quiet = $env:LIVESHEAR_QUIET -eq '1'
+
 $repo = Split-Path -Parent $PSScriptRoot
 if (-not $LogPath) { $LogPath = Join-Path (Get-EvidenceFolder) 'dialog.txt' }
 $null = New-Item -ItemType Directory -Force -Path (Split-Path -Parent $LogPath)
@@ -443,14 +447,19 @@ public static class Dlg {
         # and released for real, so this thread certainly processes both and its
         # idea of the keyboard is known rather than inherited. After that, a
         # ten-degree step is a defect rather than an artifact.
-        $fg = [Dlg]::ForceForeground($dialog)
-        Start-Sleep -Milliseconds 250
-        [Dlg]::keybd_event(0x10, 0, 0, [UIntPtr]::Zero)   # VK_SHIFT down, for real
-        Start-Sleep -Milliseconds 80
-        [Dlg]::keybd_event(0x10, 0, 2, [UIntPtr]::Zero)   # VK_SHIFT up, for real
-        Start-Sleep -Milliseconds 250
-        $held = ([Dlg]::GetAsyncKeyState(0x10) -band 0x8000) -ne 0
-        $lines.Add(("brought the dialog to the front: {0}; Shift cycled down and up; physically held afterwards: {1}" -f $fg, $held))
+        if ($env:LIVESHEAR_QUIET -eq '1') {
+            $lines.Add('arrow keys posted only: a quiet run does not bring the dialog to the front or press Shift')
+        }
+        else {
+            $fg = [Dlg]::ForceForeground($dialog)
+            Start-Sleep -Milliseconds 250
+            [Dlg]::keybd_event(0x10, 0, 0, [UIntPtr]::Zero)   # VK_SHIFT down, for real
+            Start-Sleep -Milliseconds 80
+            [Dlg]::keybd_event(0x10, 0, 2, [UIntPtr]::Zero)   # VK_SHIFT up, for real
+            Start-Sleep -Milliseconds 250
+            $held = ([Dlg]::GetAsyncKeyState(0x10) -band 0x8000) -ne 0
+            $lines.Add(("brought the dialog to the front: {0}; Shift cycled down and up; physically held afterwards: {1}" -f $fg, $held))
+        }
     }
     # Read after every arrow rather than only at the end. A wrong total says
     # nothing about which step was wrong, and the one failure this has ever had
@@ -984,7 +993,7 @@ public static class HostWin {
         $saved.length = [Runtime.InteropServices.Marshal]::SizeOf([type] 'HostWin+WINDOWPLACEMENT')
         $havePlacement = [HostWin]::GetWindowPlacement($hwnd, [ref] $saved)
         try {
-            [HostWin]::ShowWindow($hwnd, 9) | Out-Null        # SW_RESTORE
+            [HostWin]::ShowWindow($hwnd, $(if ($quiet) { 4 } else { 9 })) | Out-Null   # SW_SHOWNOACTIVATE or SW_RESTORE
             Start-Sleep -Milliseconds 600
             # SWP_NOZORDER | SWP_NOACTIVATE. Small enough that half of it is less
             # than half the dialog, in the corner, so the middle of the window is
@@ -1029,8 +1038,11 @@ public static class HostWin {
             }
         }
         finally {
-            if ($havePlacement) { [HostWin]::SetWindowPlacement($hwnd, [ref] $saved) | Out-Null }
-            else { [HostWin]::ShowWindow($hwnd, 3) | Out-Null }   # SW_MAXIMIZE
+            if ($havePlacement) {
+                if ($quiet) { $saved.showCmd = 4 }     # a maximized window would come to the front
+                [HostWin]::SetWindowPlacement($hwnd, [ref] $saved) | Out-Null
+            }
+            elseif (-not $quiet) { [HostWin]::ShowWindow($hwnd, 3) | Out-Null }   # SW_MAXIMIZE
             Start-Sleep -Milliseconds 600
             Note 'Illustrator put back where it was'
         }
