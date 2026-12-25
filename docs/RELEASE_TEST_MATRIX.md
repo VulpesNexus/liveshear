@@ -4,6 +4,8 @@ Generated from the evidence files by *tools/make-test-matrix.py*. Every row is o
 
 **315 passed, 12 expected, 2 inconclusive, 26 measured, 7 not discriminating, 2 untested — 364 checks.**
 
+3 of them are kept from an earlier version, in the section that says so; this version was measured with the other 361.
+
 ## The built artifact
 
 Both configurations rebuilt from clean, and the Release binary inspected: warnings, identity, C runtime linkage, exported entry point, and whether it gives away anything about the machine that built it.

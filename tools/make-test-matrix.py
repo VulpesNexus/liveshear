@@ -87,6 +87,7 @@ def main(evidence_dir, out_path):
     link = Path(os.path.relpath(evidence, Path(out_path).parent)).as_posix()
     sections = []
     totals = Counter()
+    older = 0  # rows from history/, measured against an earlier version
     missing = []
 
     for filename, title, blurb in SOURCES:
@@ -98,6 +99,8 @@ def main(evidence_dir, out_path):
         lines = [f"## {title}", "", prettify(blurb), "",
                  "| # | Group | Case | Expected | Observed | Status |",
                  "| --- | --- | --- | --- | --- | --- |"]
+        if filename.startswith("history/"):
+            older += len(rows)
         for index, row in enumerate(rows, 1):
             status = row.get("status", "").strip() or "UNLABELED"
             totals[status] += 1
@@ -131,6 +134,10 @@ def main(evidence_dir, out_path):
         f"**{', '.join(ordered)} — {total} checks.**",
         "",
     ]
+    if older:
+        head.append(f"{older} of them are kept from an earlier version, in the section that says so; "
+                    f"this version was measured with the other {total - older}.")
+        head.append("")
     if missing:
         head.append("Not present in this run: " + ", ".join(f"*{m}*" for m in missing) + ".")
         head.append("")

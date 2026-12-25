@@ -1,0 +1,35 @@
+LiveShear 0.1.4 -- the dialog in Illustrator 30.8.3, sent the message of a change of scale, 2026-12-25
+
+The monitor stayed at 100%. For each scale: the size that the message asked for and the size that the window took, the
+controls inside their boxes, and the place of the slider handles, read from a picture of the dialog. Sizes in pixels.
+
+dialog awareness: per monitor v2, dpi 96
+opened with '18.3' along '37.3'
+before: 16 of 16 controls in their boxes, 0 outside the window
+125%: answered True, asked 560x291, window 560x291; 16 of 16 controls in their boxes, 0 outside the window
+    shear: slider 275x33, middle 16,5; handle 15x29 at rows 2-30, middle 16,5; groove rows 14-17
+    axis:  slider 275x33, middle 16,5; handle 15x29 at rows 2-30, middle 16,5; groove rows 14-17
+150%: answered True, asked 672x349, window 672x349; 16 of 16 controls in their boxes, 0 outside the window
+    shear: slider 330x39, middle 19,5; handle 17x35 at rows 2-36, middle 19,5; groove rows 17-21
+    axis:  slider 330x39, middle 19,5; handle 17x35 at rows 2-36, middle 19,5; groove rows 17-21
+175%: answered True, asked 784x407, window 784x407; 16 of 16 controls in their boxes, 0 outside the window
+    shear: slider 385x46, middle 23; handle 21x42 at rows 2-43, middle 23; groove rows 20-24
+    axis:  slider 385x46, middle 23; handle 21x42 at rows 2-43, middle 23; groove rows 20-24
+200%: answered True, asked 896x465, window 896x465; 16 of 16 controls in their boxes, 0 outside the window
+    shear: slider 440x52, middle 26; handle 25x48 at rows 2-49, middle 26; groove rows 23-28
+    axis:  slider 440x52, middle 26; handle 25x48 at rows 2-49, middle 26; groove rows 23-28
+250%: answered True, asked 1120x581, window 1120x581; 16 of 16 controls in their boxes, 0 outside the window
+    shear: slider 550x65, middle 32,5; handle 31x61 at rows 2-62, middle 32,5; groove rows 28-35
+    axis:  slider 550x65, middle 32,5; handle 31x61 at rows 2-62, middle 32,5; groove rows 28-35
+100%: answered True, asked 448x232, window 448x232; 16 of 16 controls in their boxes, 0 outside the window
+    shear: slider 220x26, middle 13; handle 11x22 at rows 2-23, middle 13; groove rows 11-13
+    axis:  slider 220x26, middle 13; handle 11x22 at rows 2-23, middle 13; groove rows 11-13
+to 200%: answered True, asked 896x464, window 896x464
+200%, handle pressed and released: '18.3'
+200%, handle dragged 80 px to the right: '55.2'
+slider 440x52, middle 26; handle 25x48 at rows 2-49, middle 26; groove rows 23-28
+200%, Vertical clicked: axis '90.0'
+200%, Angle clicked: axis '37.3'
+200%, slider set to 25: '25.0'
+back to 100%: answered True, asked 448x232, window 448x232; 16 of 16 controls in their boxes, 0 outside the window
+OK pressed; dialog still open: False

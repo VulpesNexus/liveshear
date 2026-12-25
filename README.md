@@ -60,7 +60,7 @@ Windows only; the shear angle stops at ±89°; the reference point is always the
 
 ## Documentation
 
-Every claim above comes from a probe that drives a real Illustrator over COM; there is no mock. The current run is **364 checks for Illustrator 2026 and 361 for Illustrator 2027, none failed**, against the exact binaries in the release. It was run by script; nobody tried this version by hand. [docs/RELEASE_TEST_MATRIX_2027.md](docs/RELEASE_TEST_MATRIX_2027.md) has the results for 2027.
+Every claim above comes from a probe that drives a real Illustrator over COM; there is no mock. The current run is **361 checks for each Illustrator version, none failed**, against the exact binaries in the release. It was run by script; nobody tried this version by hand. [docs/RELEASE_TEST_MATRIX_2027.md](docs/RELEASE_TEST_MATRIX_2027.md) has the results for 2027.
 
 - [docs/BEHAVIOR.md](docs/BEHAVIOR.md) — where the shear anchors, and how it stacks
 - [docs/RELEASE_TEST_MATRIX.md](docs/RELEASE_TEST_MATRIX.md) — every check and its result, generated from the raw output
