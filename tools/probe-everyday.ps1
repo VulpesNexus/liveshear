@@ -40,9 +40,10 @@ function Js([string] $code) { (Invoke-AiScript $code).Trim() }
 
 $script:pass = 0
 $script:fail = 0
+$script:notRun = 0
 function Check([string] $name, [bool] $ok, [string] $detail, [string] $status = '') {
     if (-not $status) { $status = if ($ok) { 'PASS' } else { 'FAIL' } }
-    if ($status -eq 'PASS') { $script:pass++ } elseif ($status -eq 'FAIL') { $script:fail++ }
+    if ($status -eq 'PASS') { $script:pass++ } elseif ($status -eq 'FAIL') { $script:fail++ } elseif ($status -eq 'NOT RUN') { $script:notRun++ }
     Note ("[{0}] {1}" -f $status, $name)
     if ($detail) { Note ("       " + $detail) }
     Add-ProbeResult -Group 'everyday use' -Case $name -Expected 'behaves the way someone would expect' -Observed $detail -Status $status
@@ -249,34 +250,40 @@ Check 'editing the duplicate through the dialog leaves the original alone' `
     ("the original is {0}; the duplicate is now {1}" -f `
         $(if ($originalStill -eq $originalBounds) { 'unchanged' } else { "CHANGED to $originalStill" }), $copyNow)
 
-# Each step its own call. Copying and then creating a document in one script
-# leaves nothing on the clipboard to paste -- the same class of problem as
-# selecting and acting in one call, and it made this look as though the effect
-# were lost in transit when it travels perfectly well.
-$sourceWidth = Js '(function () { var b = LS.vb(LS.named("original")).split(","); return (parseFloat(b[2]) - parseFloat(b[0])).toFixed(6); })();'
-# Selecting and copying have to be separate calls as well. Done together, the
-# copy takes whatever was selected before -- here the duplicate at five
-# degrees rather than the original at twenty-eight, which made the pasted
-# object look like it had lost its effect when it had merely copied a
-# different object.
-Js 'var d = app.activeDocument; d.selection = null; LS.named("original").selected = true;' | Out-Null
-Js 'app.redraw();' | Out-Null
-Js 'app.copy();' | Out-Null
-Js 'app.documents.add(DocumentColorSpace.RGB, 800, 800);' | Out-Null
-Js 'app.paste(); app.redraw();' | Out-Null
-Js 'app.activeDocument.selection = null; app.activeDocument.pageItems[0].selected = true;' | Out-Null
-Js 'app.redraw();' | Out-Null
-$pastedAppearance = Js 'LS.send("appearance");'
-$pastedWidth = Js '(function () { var b = LS.vb(app.activeDocument.pageItems[0]).split(","); return (parseFloat(b[2]) - parseFloat(b[0])).toFixed(6); })();'
-Js 'app.activeDocument.close(SaveOptions.DONOTSAVECHANGES);' | Out-Null
-$carried = $pastedAppearance -match 'VulpesNexus Shear'
-$sameWidth = [Math]::Abs([double]$pastedWidth - [double]$sourceWidth) -lt 0.01
-Check 'pasting into another document carries the effect with it' ($carried -and $sameWidth) `
-    ("the pasted object {0} a Shear in its appearance, and is {1} pt wide against {2} pt in the document it came from" -f `
-        $(if ($carried) { 'still carries' } else { 'has LOST' }), $pastedWidth, $sourceWidth)
+if (-not (Test-ClipboardAllowed)) {
+    Check 'pasting into another document carries the effect with it' $false `
+        'LIVESHEAR_NO_CLIPBOARD was set for this run, so nothing was copied or pasted' 'NOT RUN'
+}
+else {
+    # Each step its own call. Copying and then creating a document in one script
+    # leaves nothing on the clipboard to paste -- the same class of problem as
+    # selecting and acting in one call, and it made this look as though the effect
+    # were lost in transit when it travels perfectly well.
+    $sourceWidth = Js '(function () { var b = LS.vb(LS.named("original")).split(","); return (parseFloat(b[2]) - parseFloat(b[0])).toFixed(6); })();'
+    # Selecting and copying have to be separate calls as well. Done together, the
+    # copy takes whatever was selected before -- here the duplicate at five
+    # degrees rather than the original at twenty-eight, which made the pasted
+    # object look like it had lost its effect when it had merely copied a
+    # different object.
+    Js 'var d = app.activeDocument; d.selection = null; LS.named("original").selected = true;' | Out-Null
+    Js 'app.redraw();' | Out-Null
+    Js 'app.copy();' | Out-Null
+    Js 'app.documents.add(DocumentColorSpace.RGB, 800, 800);' | Out-Null
+    Js 'app.paste(); app.redraw();' | Out-Null
+    Js 'app.activeDocument.selection = null; app.activeDocument.pageItems[0].selected = true;' | Out-Null
+    Js 'app.redraw();' | Out-Null
+    $pastedAppearance = Js 'LS.send("appearance");'
+    $pastedWidth = Js '(function () { var b = LS.vb(app.activeDocument.pageItems[0]).split(","); return (parseFloat(b[2]) - parseFloat(b[0])).toFixed(6); })();'
+    Js 'app.activeDocument.close(SaveOptions.DONOTSAVECHANGES);' | Out-Null
+    $carried = $pastedAppearance -match 'VulpesNexus Shear'
+    $sameWidth = [Math]::Abs([double]$pastedWidth - [double]$sourceWidth) -lt 0.01
+    Check 'pasting into another document carries the effect with it' ($carried -and $sameWidth) `
+        ("the pasted object {0} a Shear in its appearance, and is {1} pt wide against {2} pt in the document it came from" -f `
+            $(if ($carried) { 'still carries' } else { 'has LOST' }), $pastedWidth, $sourceWidth)
+}
 
 Note ''
-Note ("{0} passed, {1} failed" -f $script:pass, $script:fail)
+Note ("{0} passed, {1} failed{2}" -f $script:pass, $script:fail, $(if ($script:notRun) { ', {0} not run' -f $script:notRun }))
 Js 'LS.clear();' | Out-Null
 Save-ProbeResults -Path ($OutPath -replace '\.txt$', '.tsv')
 Save-ProbeTranscript -Path $OutPath -Lines $log

@@ -15,7 +15,9 @@
     would have ended a session of the other version with its unsaved work. The
     last part checks, on made-up processes, that they leave that one alone,
     and on a window of its own that a message box of another process is not
-    answered. The real process list, COM, and Illustrator are never touched.
+    answered. The real process list, COM, and Illustrator are never touched,
+    and neither is the clipboard: the end checks only that every tool that
+    copies asks first.
 #>
 [CmdletBinding()]
 param()
@@ -131,6 +133,18 @@ $byName = @(Get-ChildItem -Path $PSScriptRoot -Filter *.ps1 | Where-Object { $_.
             Select-String -Pattern 'Stop-Process -Name', "GetActiveObject\('Illustrator\.Application'\)", 'Get-Process Illustrator[^|]*\|\s*Stop-Process' |
             ForEach-Object { '{0}:{1}' -f $_.Filename, $_.LineNumber })
 Check 'no tool ends or attaches to an Illustrator by name alone' ($byName.Count -eq 0) ($byName -join ', ')
+
+# ---- whose clipboard it is ----------------------------------------------
+$before = $env:LIVESHEAR_NO_CLIPBOARD
+try {
+    $env:LIVESHEAR_NO_CLIPBOARD = '1'
+    Check 'LIVESHEAR_NO_CLIPBOARD rules the clipboard out' (-not (Test-ClipboardAllowed)) 'still allowed'
+}
+finally { $env:LIVESHEAR_NO_CLIPBOARD = $before }
+$unasked = @(Get-ChildItem -Path $PSScriptRoot -File | Where-Object { $_.Name -ne 'test-helpers.ps1' -and '.ps1', '.jsx' -contains $_.Extension } |
+             Where-Object { $text = [IO.File]::ReadAllText($_.FullName); $text -match 'app\.(copy|cut|paste)\(' -and $text -notmatch 'Test-ClipboardAllowed' } |
+             ForEach-Object { $_.Name })
+Check 'no tool copies or pastes without asking whether it may' ($unasked.Count -eq 0) ($unasked -join ', ')
 
 Write-Output ''
 Write-Output ("{0} passed, {1} failed" -f $script:pass, $script:fail)

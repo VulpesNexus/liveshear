@@ -262,13 +262,16 @@ $duplicate = (Bounds 'app.activeDocument.pathItems.getByName("copy")') -join ','
 Check 'duplicating an object carries the effect' ($duplicate -eq $original) `
     "original $original; duplicate $duplicate"
 
-Invoke-AiScript 'app.executeMenuCommand("deselectall"); app.activeDocument.pathItems.getByName("r").selected = true; app.copy();' | Out-Null
-Invoke-AiScript 'app.documents.add(DocumentColorSpace.RGB, 600, 600); app.paste(); app.redraw();' | Out-Null
-$pastedAppearance = Send-AiMessage appearance
-$pastedBounds = Invoke-AiScript 'app.activeDocument.pageItems[0].visibleBounds; var b = app.activeDocument.pageItems[0].visibleBounds; (Math.round((b[2]-b[0])*1000)/1000).toString();'
-Check 'pasting into another document carries the effect' `
-    ($pastedAppearance -match 'VulpesNexus Shear') `
-    "pasted width $pastedBounds pt (a 200pt box sheared 33 degrees is 277.9pt wide); appearance lists the effect: $($pastedAppearance -match 'VulpesNexus Shear')"
+if (Test-ClipboardAllowed) {
+    Invoke-AiScript 'app.executeMenuCommand("deselectall"); app.activeDocument.pathItems.getByName("r").selected = true; app.copy();' | Out-Null
+    Invoke-AiScript 'app.documents.add(DocumentColorSpace.RGB, 600, 600); app.paste(); app.redraw();' | Out-Null
+    $pastedAppearance = Send-AiMessage appearance
+    $pastedBounds = Invoke-AiScript 'app.activeDocument.pageItems[0].visibleBounds; var b = app.activeDocument.pageItems[0].visibleBounds; (Math.round((b[2]-b[0])*1000)/1000).toString();'
+    Check 'pasting into another document carries the effect' `
+        ($pastedAppearance -match 'VulpesNexus Shear') `
+        "pasted width $pastedBounds pt (a 200pt box sheared 33 degrees is 277.9pt wide); appearance lists the effect: $($pastedAppearance -match 'VulpesNexus Shear')"
+}
+else { Info 'pasting into another document carries the effect' 'NOT RUN: LIVESHEAR_NO_CLIPBOARD is set, so nothing was copied or pasted' }
 
 # ---------------------------------------------------------------- undo and redo
 Reset-Doc

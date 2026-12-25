@@ -372,6 +372,18 @@ function Save-ProbeResults {
     [System.IO.File]::WriteAllLines($Path, (Hide-Personal $script:ProbeRows))
 }
 
+function Test-ClipboardAllowed {
+    <#
+    .SYNOPSIS
+        Whether a probe may copy and paste.
+    .DESCRIPTION
+        Copying in Illustrator replaces what the person at the machine has on
+        the clipboard. With LIVESHEAR_NO_CLIPBOARD set to 1, the checks that
+        need it are left out and recorded as NOT RUN.
+    #>
+    $env:LIVESHEAR_NO_CLIPBOARD -ne '1'
+}
+
 function Format-AiNumber {
     <#
     .SYNOPSIS

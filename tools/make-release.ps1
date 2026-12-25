@@ -182,6 +182,9 @@ foreach ($edition in $editions) {
     }
     # Every other word in the status column says that something is not right.
     $fine = 'PASS', 'EXPECTED', 'MEASURED', 'INCONCLUSIVE', 'NOT DISCRIMINATING', 'UNTESTED'
+    # The one check that may be left out: it needs the clipboard, which belongs
+    # to whoever works at the machine. Test-ClipboardAllowed in ai.ps1 says how.
+    $mayBeLeftOut = 'everyday.tsv: pasting into another document carries the effect with it'
     $failed = @(foreach ($file in Get-ChildItem (Join-Path $edition.Evidence '*.tsv')) {
         $rows = @([IO.File]::ReadAllLines($file.FullName) | Where-Object { $_ })
         $head = $rows[0].Split("`t")
@@ -190,7 +193,9 @@ foreach ($edition in $editions) {
         $case = [Array]::IndexOf($head, 'case')
         foreach ($row in ($rows | Select-Object -Skip 1)) {
             $cells = $row.Split("`t")
-            if ($fine -notcontains $cells[$status]) { '{0}: {1} ({2})' -f $file.Name, $cells[$case], $cells[$status] }
+            $check = '{0}: {1}' -f $file.Name, $cells[$case]
+            if ($cells[$status] -ceq 'NOT RUN' -and $check -ceq $mayBeLeftOut) { Write-Host ("  not run: " + $check); continue }
+            if ($fine -notcontains $cells[$status]) { '{0} ({1})' -f $check, $cells[$status] }
         }
     })
     if ($failed.Count) {
@@ -202,7 +207,7 @@ foreach ($edition in $editions) {
     if (-not (Test-Path (Join-Path $repo $matrix)) -or (Get-Item (Join-Path $repo $matrix)).LastWriteTimeUtc -lt $newest) {
         throw "$matrix is missing or older than the results it is made from. Run tools\make-test-matrix.py again."
     }
-    Write-Output 'Evidence checked: complete, newer than the build it describes, and without a failed check.'
+    Write-Output 'Evidence checked: complete but for any check named above as not run, newer than the build it describes, and without a failed check.'
 
     # --- the source on the release page is the source of this binary ----------
     & git -C $repo diff --quiet $edition.Commit -- plugin
