@@ -181,7 +181,7 @@ try {
         }
         Check 'the artwork still draws sheared' $drawnSame ('drawn widths with the plugin: ' + (($authoredWidths.Keys | ForEach-Object { "$_=$($authoredWidths[$_][0])" }) -join ', ') + '; without it: ' + (($withoutWidths.Keys | ForEach-Object { "$_=$($withoutWidths[$_][0])" }) -join ', '))
         Check 'the source geometry is neither expanded nor flattened' $sourceSame ('geometric widths with the plugin: ' + (($authoredWidths.Keys | ForEach-Object { "$_=$($authoredWidths[$_][1])" }) -join ', ') + '; without it: ' + (($withoutWidths.Keys | ForEach-Object { "$_=$($withoutWidths[$_][1])" }) -join ', '))
-        Check 'text is still live text' ($without -match 'TextFrame') 'no TextFrame in the reopened document'
+        Check 'text is still live text' ($without -match 'TextFrame') $(if ($without -match 'TextFrame') { 'the reopened document still has the TextFrame' } else { 'no TextFrame in the reopened document' })
 
         # Does editing the artwork still drive the effect, or is the result frozen?
         Invoke-AiScript 'app.activeDocument.textFrames[0].contents = "Handgloves and more"; app.redraw();' | Out-Null
