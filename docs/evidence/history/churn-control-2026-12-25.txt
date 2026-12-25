@@ -40,15 +40,16 @@ most of it through the plugin's test bridge, and once places a linked PNG file a
   0.1.3 through the bridge                                             2 of 5        2 of 2
   0.1.4 through the bridge, the two readouts that changed not asked    2 of 2        2 of 2
   0.1.4 through the bridge, no picture placed                          0 of 2        0 of 2
-  0.1.4 by its menu item, and OK in its dialog                         0 of 3        0 of 4
+  0.1.4 by its menu item, and OK in its dialog                         0 of 7        0 of 4
 
   Faults: in 30.8.3, Illustrator.exe+0xdbe666, +0xdbe699, +0xdc0a99, +0x82cb9e, and +0xed2f45; in 31.0.1,
   +0x47cb1e and ntdll.dll+0x4a757. In both hangs that were looked at, one in each version, Illustrator's main thread
   waited for a lock of Illustrator's own in its idle loop. In the one in 30.8.3, all threads were looked at, and no
   plugin was in any of them.
 
-A fourth session of the last row in 30.8.3 crashed before its end, after 12 of about 27 dialogs, at
-Illustrator.exe+0x17e51ca. It did not come back in the seven other sessions of that row, and its cause is not known.
+One more session of the last row in 30.8.3 crashed before its end, after 12 of about 27 dialogs, at
+Illustrator.exe+0x17e51ca. It did not come back in the eleven other sessions of that row, and its cause is not known.
+Four of the sessions in 30.8.3 ran in the night to 2026-12-26.
 
 The first attempt of the export probe in the suite, in 30.8.3, crashed at Illustrator.exe+0xdbc8f5, near some of the
 addresses above. That probe applies Shear through the bridge and places no picture. It passed when it ran again.

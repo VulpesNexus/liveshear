@@ -555,7 +555,7 @@ The document window captured as a bitmap under each preview path and compared pi
 
 | # | Group | Case | Expected | Observed | Status |
 | --- | --- | --- | --- | --- | --- |
-| 1 | preview mode | the window capture sees the canvas | moving the artwork changes the captured picture | 1,911 % of sampled pixels changed | PASS |
+| 1 | preview mode | the window capture sees the canvas | moving the artwork changes the captured picture | 1,899 % of sampled pixels changed | PASS |
 | 2 | preview mode | GPU and CPU preview draw the same sheared artwork | no more than a couple of percent of pixels differ, from antialiasing | the mode never changed; the window title stayed Untitled-1* @ 99,33 % (CMYK/Preview) | UNTESTED |
 
 Source: [docs/evidence/gpu.tsv](evidence/gpu.tsv)
@@ -570,8 +570,8 @@ The document authored with the effect, then opened on a machine where the plugin
 | 2 | without the plugin | the document opens without the plugin | the document opens and nothing is lost |  | PASS |
 | 3 | without the plugin | the artwork still draws sheared | the document opens and nothing is lost | drawn widths with the plugin: text=268.105, rect=269.282; without it: text=268.104, rect=269.282 | PASS |
 | 4 | without the plugin | the source geometry is neither expanded nor flattened | the document opens and nothing is lost | geometric widths with the plugin: text=237.981, rect=200; without it: text=237.981, rect=200 | PASS |
-| 5 | without the plugin | text is still live text | the document opens and nothing is lost | no TextFrame in the reopened document | PASS |
-| 6 | without the plugin | the document can be re-saved without the plugin | the document opens and nothing is lost | 240 691 bytes | PASS |
+| 5 | without the plugin | text is still live text | the document opens and nothing is lost | the reopened document still has the TextFrame | PASS |
+| 6 | without the plugin | the document can be re-saved without the plugin | the document opens and nothing is lost | 240 926 bytes | PASS |
 | 7 | without the plugin | the original file still holds the effect and its parameters | the document opens and nothing is lost | the effect is in the reopened file, with shearAngle still 30 | PASS |
 | 8 | without the plugin | a file re-saved without the plugin loses nothing | the document opens and nothing is lost | the effect survived the round trip through a machine without the plugin, with shearAngle still 30 | PASS |
 
