@@ -1044,7 +1044,7 @@ public static class HostWin {
             }
             elseif (-not $quiet) { [HostWin]::ShowWindow($hwnd, 3) | Out-Null }   # SW_MAXIMIZE
             Start-Sleep -Milliseconds 600
-            Note 'Illustrator put back where it was'
+            Note $(if ($quiet) { 'Illustrator put back where it was, but not maximized, because that would bring it to the front' } else { 'Illustrator put back where it was' })
         }
     }
 
