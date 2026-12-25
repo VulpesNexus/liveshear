@@ -153,7 +153,7 @@ foreach ($name in $Fixture) {
 Note ''
 Note ("images in {0}" -f $ImageFolder)
 Note ("{0} passed, {1} failed, {2} untested" -f $pass, $fail, $untested)
-Js 'LS.clear();' | Out-Null
+Js 'LS.clear(); LS.leavePatterns();' | Out-Null
 Save-ProbeResults -Path ($OutPath -replace '\.txt$', '.tsv')
 Save-ProbeTranscript -Path $OutPath -Lines $log
 Write-Output "Written to $OutPath"

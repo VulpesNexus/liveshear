@@ -38,10 +38,10 @@ var LS = (function () {
         }
         while (d.symbols.length > 0) { d.symbols[0].remove(); }
         // Patterns accumulate otherwise: every run of a fixture that makes one
-        // leaves another swatch behind in the same document. The one imported
-        // from Illustrator's own library is kept, because fetching it means
-        // opening a document and this host falls over under repeated scripted
-        // open and close.
+        // leaves another swatch behind in the same document. The one from
+        // Illustrator's own library is kept, because fetching it means opening
+        // a document and this host falls over under repeated scripted open and
+        // close.
         for (var p = d.patterns.length - 1; p >= 0; p--) {
             try {
                 if (d.patterns[p].name === api.PATTERN_NAME) { continue; }
@@ -218,6 +218,7 @@ var LS = (function () {
         may not touch its source), and whatever the plugin said when the effect
         was applied. */
     api.compareBegin = function (name) {
+        api.leavePatterns();
         api.clear();
         var live = api.fixtures[name]();
         live.name = 'lsLive';
@@ -589,16 +590,18 @@ var LS = (function () {
     api.PATTERN_NAME = '10 dpi 50%';
 
     api.patternLibrary = function () {
-        return new File(app.path.fsName.replace(/\\/g, '/') +
-            '/Presets/' + app.locale +
-            '/Swatches/Patterns/Basic Graphics/Basic Graphics_Dots.ai');
+        var folder = app.path.fsName.replace(/\\/g, '/') + '/Presets/' + app.locale + '/Swatches/Patterns/';
+        // 30.8.3 and 31.0.1 have it under Patterns (Classic); 30.7.0 did not.
+        var f = new File(folder + 'Patterns (Classic)/Basic Graphics/Basic Graphics_Dots.ai');
+        return f.exists ? f : new File(folder + 'Basic Graphics/Basic Graphics_Dots.ai');
     };
 
-    /** The swatch color for api.PATTERN_NAME, imported into the working
-        document the first time and reused afterwards. Returns null if the
-        library is not where Illustrator usually puts it, so a caller can
-        report the fixture as unavailable rather than silently testing a
-        rectangle with no pattern in it. */
+    /** The swatch color for api.PATTERN_NAME. A copy of the library that has
+        it is opened the first time and is the working document from then on,
+        until api.leavePatterns closes it. Throws if the library is not where
+        Illustrator usually puts it. It used to return null, and when
+        Illustrator had moved the library, the fixture quietly became a
+        rectangle in the last gradient used, which matched and passed. */
     api.patternColor = function () {
         var d = api.doc();
         var i;
@@ -607,48 +610,40 @@ var LS = (function () {
         }
 
         var f = api.patternLibrary();
-        if (!f.exists) { return null; }
+        if (!f.exists) { throw new Error('Illustrator has no pattern library at ' + f.fsName); }
 
-        // Carried across on the clipboard, which brings the pattern definition
-        // with it. The library document is opened read-only in effect: the
-        // scratch rectangle is removed again and it is closed without saving.
-        var lib = app.open(f);
-        var src = lib.pathItems.rectangle(200, 0, 100, 100);
-        src.stroked = false;
-        src.filled = true;
-        src.fillColor = lib.swatches.getByName(api.PATTERN_NAME).color;
-        lib.selection = null;
-        src.selected = true;
-        app.copy();
+        // The fixture goes to the swatch rather than the swatch to the
+        // fixture. Through 0.1.3 the swatch was carried across on the
+        // clipboard, which replaced whatever the person at the machine had on
+        // it. The copy gets the page of the document it stands in for, so
+        // that a picture of it shows the same area.
+        var page = d.artboards[0].artboardRect;
+        var copy = new File(Folder.temp.fsName + '/' + api.PATTERN_COPY);
+        if (!f.copy(copy.fsName)) { throw new Error('the pattern library could not be copied: ' + f.error); }
+        var lib = app.open(copy);
+        lib.artboards[0].artboardRect = page;
+        api.clear();
+        return lib.swatches.getByName(api.PATTERN_NAME).color;
+    };
 
-        // Paste before closing the library, not after. Closing the document
-        // the clipboard came from discards it -- Illustrator would normally
-        // ask whether to keep it, and under DONTDISPLAYALERTS that question is
-        // answered for us. The paste then produces no selection at all and the
-        // next line fails on an undefined object.
-        app.activeDocument = d;
-        app.paste();
-        var pasted = (d.selection && d.selection.length) ? d.selection[0] : null;
-        if (pasted) { pasted.remove(); }
-        d.selection = null;
+    api.PATTERN_COPY = 'liveshear-patterns.ai';
 
-        app.activeDocument = lib;
-        src.remove();
-        lib.close(SaveOptions.DONOTSAVECHANGES);
-        app.activeDocument = d;
-
-        for (i = 0; i < d.swatches.length; i++) {
-            if (d.swatches[i].name === api.PATTERN_NAME) { return d.swatches[i].color; }
-        }
-        return null;
+    /** Closes and deletes the copy of the library, if one is open, which
+        brings the document back that was open before it. */
+    api.leavePatterns = function () {
+        if (app.documents.length === 0 || app.documents[0].name !== api.PATTERN_COPY) { return 'nothing to leave'; }
+        app.documents[0].close(SaveOptions.DONOTSAVECHANGES);
+        new File(Folder.temp.fsName + '/' + api.PATTERN_COPY).remove();
+        return 'left';
     };
 
     api.fixtures.patternFill = function () {
+        // First, because it can change which document is the working one.
+        var pc = api.patternColor();
         var r = api.rect(100, 600, 240, 140);
         r.filled = true;
         r.stroked = false;
-        var pc = api.patternColor();
-        if (pc) { r.fillColor = pc; }
+        r.fillColor = pc;
         return r;
     };
 

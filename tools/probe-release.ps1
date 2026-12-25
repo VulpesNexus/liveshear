@@ -109,6 +109,6 @@ foreach ($spec in $Case) {
     }
 }
 
-Invoke-AiScript 'LS.clear(); "cleared";' | Out-Null
+Invoke-AiScript 'LS.clear(); LS.leavePatterns(); "cleared";' | Out-Null
 Save-ProbeTranscript -Path $OutPath -Lines $records
 Write-Output "`nWritten to $OutPath"
