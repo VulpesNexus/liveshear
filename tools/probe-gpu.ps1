@@ -110,13 +110,18 @@ Note ("window title: {0}" -f (Get-Title))
 Note ("captured {0}" -f (Join-Path $ImageFolder 'preview-a.png'))
 
 # Does the capture see the canvas at all? Move the artwork and look again.
+# Illustrator 31.0.1 can take more than a second to show the move, so the
+# picture gets ten.
 Js 'LS.target.translate(0, -120); app.redraw();' | Out-Null
-Start-Sleep -Milliseconds 800
-$moved = Get-WindowBitmap $hwnd
-$movedDiff = Compare-Bitmaps $first $moved
-if ($moved) { $moved.Dispose() }
+$movedDiff = 0
+for ($look = 1; $look -le 10 -and $movedDiff -le 0.0005; $look++) {
+    Start-Sleep -Milliseconds 1000
+    $moved = Get-WindowBitmap $hwnd
+    $movedDiff = Compare-Bitmaps $first $moved
+    if ($moved) { $moved.Dispose() }
+}
 Js 'LS.target.translate(0, 120); app.redraw();' | Out-Null
-Start-Sleep -Milliseconds 800
+Start-Sleep -Milliseconds 3000
 Note ("self-check: moving the artwork changed {0:P3} of sampled pixels" -f [Math]::Max($movedDiff, 0))
 $captureWorks = $movedDiff -gt 0.0005
 Add-ProbeResult -Group 'preview mode' -Case 'the window capture sees the canvas' -Expected 'moving the artwork changes the captured picture' -Observed ("{0:P3} of sampled pixels changed" -f [Math]::Max($movedDiff, 0)) -Status $(if ($captureWorks) { 'PASS' } else { 'FAIL' })
