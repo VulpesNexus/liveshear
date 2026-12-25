@@ -184,7 +184,7 @@ if ($switched) {
 else {
     Note ''
     Note ("The preview mode could not be switched. The window title stayed {0}, which names the mode Illustrator is drawing in, and {1}." -f $titleBefore, $(if ($quiet) { "no candidate menu command changed it; a quiet run does not press Ctrl+E" } else { "neither the Ctrl+E shortcut nor any candidate menu command changed it" }))
-    Note 'GPU preview needs supported hardware and is absent when the machine has none, so on this machine there is only one preview path and the comparison cannot be made. It is recorded as untested rather than as agreement.'
+    Note 'So the two modes were not compared. That is recorded as untested rather than as agreement.'
     Add-ProbeResult -Group 'preview mode' -Case 'GPU and CPU preview draw the same sheared artwork' -Expected 'no more than a couple of percent of pixels differ, from antialiasing' -Observed ("the mode never changed; the window title stayed {0}" -f $titleBefore) -Status 'UNTESTED'
 }
 
