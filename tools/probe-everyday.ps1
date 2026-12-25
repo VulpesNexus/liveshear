@@ -29,6 +29,7 @@ param([string] $OutPath)
 
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'ai.ps1')
+. (Join-Path $PSScriptRoot 'keep-clipboard.ps1')
 
 $repo = Split-Path -Parent $PSScriptRoot
 if (-not $OutPath) { $OutPath = Join-Path (Get-EvidenceFolder) 'everyday.txt' }
@@ -267,9 +268,11 @@ else {
     # different object.
     Js 'var d = app.activeDocument; d.selection = null; LS.named("original").selected = true;' | Out-Null
     Js 'app.redraw();' | Out-Null
-    Js 'app.copy();' | Out-Null
-    Js 'app.documents.add(DocumentColorSpace.RGB, 800, 800);' | Out-Null
-    Js 'app.paste(); app.redraw();' | Out-Null
+    Use-Clipboard {
+        Js 'app.copy();'
+        Js 'app.documents.add(DocumentColorSpace.RGB, 800, 800);'
+        Js 'app.paste(); app.redraw();'
+    } (Get-AiProcess).Id
     Js 'app.activeDocument.selection = null; app.activeDocument.pageItems[0].selected = true;' | Out-Null
     Js 'app.redraw();' | Out-Null
     $pastedAppearance = Js 'LS.send("appearance");'

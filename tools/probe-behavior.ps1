@@ -13,6 +13,7 @@ param([string] $LogPath)
 
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'ai.ps1')
+. (Join-Path $PSScriptRoot 'keep-clipboard.ps1')
 
 $repo = Split-Path -Parent $PSScriptRoot
 if (-not $LogPath) { $LogPath = Join-Path (Get-EvidenceFolder) 'behavior.txt' }
@@ -263,8 +264,11 @@ Check 'duplicating an object carries the effect' ($duplicate -eq $original) `
     "original $original; duplicate $duplicate"
 
 if (Test-ClipboardAllowed) {
-    Invoke-AiScript 'app.executeMenuCommand("deselectall"); app.activeDocument.pathItems.getByName("r").selected = true; app.copy();' | Out-Null
-    Invoke-AiScript 'app.documents.add(DocumentColorSpace.RGB, 600, 600); app.paste(); app.redraw();' | Out-Null
+    Invoke-AiScript 'app.executeMenuCommand("deselectall"); app.activeDocument.pathItems.getByName("r").selected = true;' | Out-Null
+    Use-Clipboard {
+        Invoke-AiScript 'app.copy();'
+        Invoke-AiScript 'app.documents.add(DocumentColorSpace.RGB, 600, 600); app.paste(); app.redraw();'
+    } (Get-AiProcess).Id
     $pastedAppearance = Send-AiMessage appearance
     $pastedBounds = Invoke-AiScript 'app.activeDocument.pageItems[0].visibleBounds; var b = app.activeDocument.pageItems[0].visibleBounds; (Math.round((b[2]-b[0])*1000)/1000).toString();'
     Check 'pasting into another document carries the effect' `

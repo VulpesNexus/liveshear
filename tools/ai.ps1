@@ -379,9 +379,11 @@ function Test-ClipboardAllowed {
     .DESCRIPTION
         Copying in Illustrator replaces what the person at the machine has on
         the clipboard. With LIVESHEAR_NO_CLIPBOARD set to 1, the checks that
-        need it are left out and recorded as NOT RUN.
+        need it are left out and recorded as NOT RUN. Without it, they copy and
+        paste inside Use-Clipboard, in keep-clipboard.ps1, which puts back what
+        was there.
     #>
-    $env:LIVESHEAR_NO_CLIPBOARD -ne '1'
+    -not $env:LIVESHEAR_NO_CLIPBOARD
 }
 
 function Format-AiNumber {

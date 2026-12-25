@@ -141,10 +141,10 @@ try {
     Check 'LIVESHEAR_NO_CLIPBOARD rules the clipboard out' (-not (Test-ClipboardAllowed)) 'still allowed'
 }
 finally { $env:LIVESHEAR_NO_CLIPBOARD = $before }
-$unasked = @(Get-ChildItem -Path $PSScriptRoot -File | Where-Object { $_.Name -ne 'test-helpers.ps1' -and '.ps1', '.jsx' -contains $_.Extension } |
-             Where-Object { $text = [IO.File]::ReadAllText($_.FullName); $text -match 'app\.(copy|cut|paste)\(' -and $text -notmatch 'Test-ClipboardAllowed' } |
+$unasked = @(Get-ChildItem -Path $PSScriptRoot -File | Where-Object { 'test-helpers.ps1', 'keep-clipboard.ps1' -notcontains $_.Name -and '.ps1', '.jsx' -contains $_.Extension } |
+             Where-Object { $text = [IO.File]::ReadAllText($_.FullName); $text -match 'app\.(copy|cut|paste)\(' -and ($text -notmatch 'Test-ClipboardAllowed' -or $text -notmatch 'Use-Clipboard \{') } |
              ForEach-Object { $_.Name })
-Check 'no tool copies or pastes without asking whether it may' ($unasked.Count -eq 0) ($unasked -join ', ')
+Check 'no tool copies or pastes without asking whether it may, and putting back what was there' ($unasked.Count -eq 0) ($unasked -join ', ')
 
 Write-Output ''
 Write-Output ("{0} passed, {1} failed" -f $script:pass, $script:fail)
