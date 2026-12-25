@@ -12,7 +12,7 @@
 
 Nothing about the geometry or the stored values changed.
 
-**What was tested:** [PENDING: the results in Illustrator 2026 and in Illustrator 2027, with the exact versions, and the dialog on a scaled monitor]. The crash comparison was not re-run, for the same reason as in 0.1.2 and 0.1.3: none of its trials reaches the code that changed. Its files still describe 0.1.1.
+**What was tested:** the whole suite ran against each plugin in its own Illustrator, 30.8.3 and 31.0.1, on Windows 11: 364 checks for 2026 and 361 for 2027, none failed. All of it was done by script; nobody tried this version by hand. In Illustrator, the dialog adjusted to the message that Windows sends when the display scale changes, from 125% to 250%, on a monitor at 100%. **Not tested:** the dialog on a scaled monitor inside Illustrator, dragged there or opened there; a real change of scale was seen only outside Illustrator, in a virtual machine; the arrow keys with *Shift* held; GPU preview against CPU preview; and a graphic style that carries the effect, which a script cannot create. Illustrator crashed repeatedly while the scripts drove it; [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md) says which of those crashes come without the plugin, too, and which are not explained. The crash comparison was not re-run, for the same reason as in 0.1.2 and 0.1.3: none of its trials reaches the code that changed. Its files still describe 0.1.1.
 
 ## 0.1.3
 

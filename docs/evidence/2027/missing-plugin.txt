@@ -1,0 +1,136 @@
+Live Shear -- what a machine without the plugin sees
+Run at 2026-12-25 16:31:28
+
+=== Phase 1: authored with the plugin installed ===
+TextFrame; name=text; visibleWidth=268.105; geometricWidth=237.981; contents=Handgloves
+PathItem; name=rect; visibleWidth=269.282; geometricWidth=200; anchorsX=100/100/300/300
+
+appearance as the plugin reports it:
+Selected objects: 2
+
+[0] TextFrame "text"
+  visible bounds: l=84.937988 t=280.131836 r=353.042969 b=227.956055
+  geometric bounds: l=100.000000 t=280.131836 r=337.981445 b=227.956055
+  pre-effects: 0
+  paint fields: 2
+    [0] paint effect "(plain paint)" v0.0
+        nested effects: 0
+    [1] paint effect "(plain paint)" v0.0
+        nested effects: 0
+  post-effects: 1
+    [0] "VulpesNexus Shear" v1.0
+      # 1 entries
+      shearAngle (Real) = 30.000000
+
+[1] Path "rect"
+  visible bounds: l=65.358984 t=500.000000 r=334.641016 b=380.000000
+  geometric bounds: l=100.000000 t=500.000000 r=300.000000 b=380.000000
+  pre-effects: 0
+  paint fields: 2
+    [0] paint effect "(plain paint)" v0.0
+        nested effects: 0
+    [1] paint effect "(plain paint)" v0.0
+        nested effects: 0
+  post-effects: 1
+    [0] "VulpesNexus Shear" v1.0
+      # 1 entries
+      shearAngle (Real) = 30.000000
+
+saved to <temp>\liveshear-probe\shear-with-plugin.ai (239 720 bytes)
+
+=== Phase 2: the same file opened with the plugin removed ===
+plugin reachable: False
+document opens: True 
+[PASS] the plugin really is gone
+       the script bridge answers: False
+[PASS] the document opens without the plugin
+what the document looks like now:
+TextFrame; name=text; visibleWidth=268.104; geometricWidth=237.981; contents=Handgloves
+PathItem; name=rect; visibleWidth=269.282; geometricWidth=200; anchorsX=100/100/300/300
+[PASS] the artwork still draws sheared
+       drawn widths with the plugin: text=268.105, rect=269.282; without it: text=268.104, rect=269.282
+[PASS] the source geometry is neither expanded nor flattened
+       geometric widths with the plugin: text=237.981, rect=200; without it: text=237.981, rect=200
+[PASS] text is still live text
+       the reopened document still has the TextFrame
+
+after retyping the text (if the effect were still running, the sheared result would grow):
+TextFrame; name=text; visibleWidth=268.104; geometricWidth=440.827; contents=Handgloves and more
+PathItem; name=rect; visibleWidth=269.282; geometricWidth=200; anchorsX=100/100/300/300
+
+re-saved without the plugin to <temp>\liveshear-probe\shear-resaved-without-plugin.ai (240 496 bytes)
+[PASS] the document can be re-saved without the plugin
+       240 496 bytes
+
+=== Phase 3: the plugin reinstalled ===
+the original file, reopened with the plugin back:
+TextFrame; name=text; visibleWidth=268.105; geometricWidth=237.981; contents=Handgloves
+PathItem; name=rect; visibleWidth=269.282; geometricWidth=200; anchorsX=100/100/300/300
+Selected objects: 2
+
+[0] TextFrame "text"
+  visible bounds: l=84.937988 t=280.131836 r=353.042969 b=227.956055
+  geometric bounds: l=100.000000 t=280.131836 r=337.981445 b=227.956055
+  pre-effects: 0
+  paint fields: 2
+    [0] paint effect "(plain paint)" v0.0
+        nested effects: 0
+    [1] paint effect "(plain paint)" v0.0
+        nested effects: 0
+  post-effects: 1
+    [0] "VulpesNexus Shear" v1.0
+      # 1 entries
+      shearAngle (Real) = 30.000000
+
+[1] Path "rect"
+  visible bounds: l=65.358984 t=500.000000 r=334.641016 b=380.000000
+  geometric bounds: l=100.000000 t=500.000000 r=300.000000 b=380.000000
+  pre-effects: 0
+  paint fields: 2
+    [0] paint effect "(plain paint)" v0.0
+        nested effects: 0
+    [1] paint effect "(plain paint)" v0.0
+        nested effects: 0
+  post-effects: 1
+    [0] "VulpesNexus Shear" v1.0
+      # 1 entries
+      shearAngle (Real) = 30.000000
+[PASS] the original file still holds the effect and its parameters
+       the effect is in the reopened file, with shearAngle still 30
+
+the file that was re-saved while the plugin was missing:
+TextFrame; name=text; visibleWidth=470.951; geometricWidth=440.827; contents=Handgloves and more
+PathItem; name=rect; visibleWidth=269.282; geometricWidth=200; anchorsX=100/100/300/300
+Selected objects: 2
+
+[0] TextFrame "text"
+  visible bounds: l=84.937988 t=280.131836 r=555.888672 b=227.956055
+  geometric bounds: l=100.000000 t=280.131836 r=540.827148 b=227.956055
+  pre-effects: 0
+  paint fields: 2
+    [0] paint effect "(plain paint)" v0.0
+        nested effects: 0
+    [1] paint effect "(plain paint)" v0.0
+        nested effects: 0
+  post-effects: 1
+    [0] "VulpesNexus Shear" v1.0
+      # 1 entries
+      shearAngle (Real) = 30.000000
+
+[1] Path "rect"
+  visible bounds: l=65.358984 t=500.000000 r=334.641016 b=380.000000
+  geometric bounds: l=100.000000 t=500.000000 r=300.000000 b=380.000000
+  pre-effects: 0
+  paint fields: 2
+    [0] paint effect "(plain paint)" v0.0
+        nested effects: 0
+    [1] paint effect "(plain paint)" v0.0
+        nested effects: 0
+  post-effects: 1
+    [0] "VulpesNexus Shear" v1.0
+      # 1 entries
+      shearAngle (Real) = 30.000000
+[PASS] a file re-saved without the plugin loses nothing
+       the effect survived the round trip through a machine without the plugin, with shearAngle still 30
+
+8 passed, 0 failed

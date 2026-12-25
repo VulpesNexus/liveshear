@@ -1,0 +1,59 @@
+LiveShear 0.1.4 -- two Illustrator crashes, with and without the plugin, 2026-12-25
+
+Illustrator 30.8.3 and 31.0.1 on Windows 11. Every session is a fresh Illustrator. "Nothing" means that every .aip file
+was taken out of the Additional Plug-ins Folder and put back afterward with the same hash; in the other rows LiveShear
+is alone there. Faults are read from the Windows Application log. A crash and a hang are counted together: a hung
+Illustrator had not answered for two minutes and was ended.
+
+1. Saving, closing, and reopening documents
+
+Why. The persistence probe lost Illustrator 31.0.1 in both of its attempts in the suite, at Illustrator.exe+0x15773c7,
+and passed when it ran again. The suite lost 30.8.3 at +0x18f2c67.
+
+Cycle. One object with an effect; saved, closed, and reopened twice, then closed, and a new document made. Up to ten
+cycles a session. Where Shear is not applied, the object carries Adobe's Free Distort.
+
+  Illustrator  in the plug-in folder        cycles completed   fault
+  31.0.1       nothing                      1, then a crash    Illustrator.exe+0x15773c7
+  31.0.1       nothing                      10
+  31.0.1       0.1.4, never used            7, then a crash    Illustrator.exe+0x15773c7
+  31.0.1       0.1.4, never used            10
+  31.0.1       0.1.4, Shear applied         10, 10
+  31.0.1       0.1.3, Shear applied         10, 10
+  30.8.3       nothing                      10
+
+Reading. The crash in 31.0.1 comes at the same address with no plugin loaded, so the plugin is not necessary for it. The
+one session in 30.8.3 did not crash, so this record says nothing about the crash there; the tests of FreeDistort+ saw it
+twice on the same day, at that address, with nothing loaded.
+
+2. The end of a session in which a script placed a picture
+
+Why. After tools/probe-behavior.ps1, which is not in the suite, had closed its last document, Illustrator crashed or
+hung in six runs of six, three in each version, with all plugins loaded.
+
+Session. That probe, then every document closed, then Quit. It applies the effect about 25 times to different artwork,
+most of it through the plugin's test bridge, and once places a linked PNG file and embeds it.
+
+  how the effect was applied                                           30.8.3        31.0.1
+  nothing loaded; Adobe's Free Distort by its menu command             0 of 2        0 of 2
+  0.1.4 through the bridge                                             3 of 4        3 of 4
+  0.1.3 through the bridge                                             2 of 5        2 of 2
+  0.1.4 through the bridge, the two readouts that changed not asked    2 of 2        2 of 2
+  0.1.4 through the bridge, no picture placed                          0 of 2        0 of 2
+  0.1.4 by its menu item, and OK in its dialog                         0 of 3        0 of 4
+
+  Faults: in 30.8.3, Illustrator.exe+0xdbe666, +0xdbe699, +0xdc0a99, +0x82cb9e, and +0xed2f45; in 31.0.1,
+  +0x47cb1e and ntdll.dll+0x4a757. In both hangs that were looked at, one in each version, Illustrator's main thread
+  waited for a lock of Illustrator's own in its idle loop. In the one in 30.8.3, all threads were looked at, and no
+  plugin was in any of them.
+
+A fourth session of the last row in 30.8.3 crashed before its end, after 12 of about 27 dialogs, at
+Illustrator.exe+0x17e51ca. It did not come back in the seven other sessions of that row, and its cause is not known.
+
+The first attempt of the export probe in the suite, in 30.8.3, crashed at Illustrator.exe+0xdbc8f5, near some of the
+addresses above. That probe applies Shear through the bridge and places no picture. It passed when it ran again.
+
+Reading. In these sessions it took the bridge and a picture that a script placed, and 0.1.3 does it, too. FreeDistort+ measured the same
+day that Illustrator drops the undo steps of many edits made through any plugin's bridge once a linked file was placed,
+and it saw one crash at +0x47cb1e. Whether that is the cause is not known. Applied the way a person applies it, the
+effect did not end a session this way.

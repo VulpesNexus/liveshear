@@ -1,5 +1,5 @@
 Live Shear -- stability
-Run at 2026-09-17 22:12:46
+Run at 2026-12-25 14:40:59
 
 --- a zero shear is exactly nothing ---
 identity at axis 0, 25 redraws                           PASS
@@ -20,15 +20,15 @@ trip over COM costs around a tenth of a second, which is more than the
 effect does and would bury it; timing the loop in one call removes it.
 
 fixture                 redraws  with the effect   per evaluation
-plainRect               3124 ms          4671 ms         46,71 ms
-bezier                  3109 ms          4689 ms         46,89 ms
-multilineText           3112 ms          4804 ms         48,04 ms
-manyChildren            3105 ms          4968 ms         49,68 ms
-compound                3116 ms          4719 ms         47,19 ms
+plainRect               3128 ms          6472 ms         64,72 ms
+bezier                  3127 ms          6502 ms         65,02 ms
+multilineText           3139 ms          6712 ms         67,12 ms
+manyChildren            3130 ms          5000 ms         50,00 ms
+compound                3134 ms          6385 ms         63,85 ms
 
 --- a document with 200 independent Shear effects ---
-build 9968 ms   redraw 61 ms   save 355 ms   reopen 449 ms   200 paths   248248 bytes
-memory after building 2647 MB, after reopening 2657 MB
+build 29246 ms   redraw 36 ms   save 456 ms   reopen 901 ms   200 paths   248496 bytes
+memory after building 2220 MB, after reopening 2210 MB
 all 200 objects survived the round trip                  PASS
 
 11 passed, 0 failed

@@ -1,5 +1,5 @@
 Live Shear -- what a machine without the plugin sees
-Run at 2026-09-17 22:49:57
+Run at 2026-12-25 15:30:38
 
 === Phase 1: authored with the plugin installed ===
 TextFrame; name=text; visibleWidth=268.105; geometricWidth=237.981; contents=Handgloves
@@ -10,6 +10,7 @@ Selected objects: 2
 
 [0] TextFrame "text"
   visible bounds: l=84.937988 t=280.131836 r=353.042969 b=227.956055
+  geometric bounds: l=100.000000 t=280.131836 r=337.981445 b=227.956055
   pre-effects: 0
   paint fields: 2
     [0] paint effect "(plain paint)" v0.0
@@ -23,6 +24,7 @@ Selected objects: 2
 
 [1] Path "rect"
   visible bounds: l=65.358984 t=500.000000 r=334.641016 b=380.000000
+  geometric bounds: l=100.000000 t=500.000000 r=300.000000 b=380.000000
   pre-effects: 0
   paint fields: 2
     [0] paint effect "(plain paint)" v0.0
@@ -34,7 +36,7 @@ Selected objects: 2
       # 1 entries
       shearAngle (Real) = 30.000000
 
-saved to <temp>\liveshear-probe\shear-with-plugin.ai (239 362 bytes)
+saved to <temp>\liveshear-probe\shear-with-plugin.ai (239 508 bytes)
 
 === Phase 2: the same file opened with the plugin removed ===
 plugin reachable: False
@@ -56,9 +58,9 @@ after retyping the text (if the effect were still running, the sheared result wo
 TextFrame; name=text; visibleWidth=268.104; geometricWidth=440.827; contents=Handgloves and more
 PathItem; name=rect; visibleWidth=269.282; geometricWidth=200; anchorsX=100/100/300/300
 
-re-saved without the plugin to <temp>\liveshear-probe\shear-resaved-without-plugin.ai (240 263 bytes)
+re-saved without the plugin to <temp>\liveshear-probe\shear-resaved-without-plugin.ai (240 691 bytes)
 [PASS] the document can be re-saved without the plugin
-       240 263 bytes
+       240 691 bytes
 
 === Phase 3: the plugin reinstalled ===
 the original file, reopened with the plugin back:
@@ -68,6 +70,7 @@ Selected objects: 2
 
 [0] TextFrame "text"
   visible bounds: l=84.937988 t=280.131836 r=353.042969 b=227.956055
+  geometric bounds: l=100.000000 t=280.131836 r=337.981445 b=227.956055
   pre-effects: 0
   paint fields: 2
     [0] paint effect "(plain paint)" v0.0
@@ -81,6 +84,7 @@ Selected objects: 2
 
 [1] Path "rect"
   visible bounds: l=65.358984 t=500.000000 r=334.641016 b=380.000000
+  geometric bounds: l=100.000000 t=500.000000 r=300.000000 b=380.000000
   pre-effects: 0
   paint fields: 2
     [0] paint effect "(plain paint)" v0.0
@@ -101,6 +105,7 @@ Selected objects: 2
 
 [0] TextFrame "text"
   visible bounds: l=84.937988 t=280.131836 r=555.888672 b=227.956055
+  geometric bounds: l=100.000000 t=280.131836 r=540.827148 b=227.956055
   pre-effects: 0
   paint fields: 2
     [0] paint effect "(plain paint)" v0.0
@@ -114,6 +119,7 @@ Selected objects: 2
 
 [1] Path "rect"
   visible bounds: l=65.358984 t=500.000000 r=334.641016 b=380.000000
+  geometric bounds: l=100.000000 t=500.000000 r=300.000000 b=380.000000
   pre-effects: 0
   paint fields: 2
     [0] paint effect "(plain paint)" v0.0

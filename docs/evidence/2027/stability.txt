@@ -1,0 +1,34 @@
+Live Shear -- stability
+Run at 2026-12-25 16:06:19
+
+--- a zero shear is exactly nothing ---
+identity at axis 0, 25 redraws                           PASS
+identity at axis 17, 25 redraws                          PASS
+identity at axis 45, 25 redraws                          PASS
+identity at axis 90, 25 redraws                          PASS
+identity at axis 137, 25 redraws                         PASS
+identity at axis 180, 25 redraws                         PASS
+identity at axis -63, 25 redraws                         PASS
+--- editing the angle many times and returning to it ---
+100 parameter edits then back to 30 degrees              PASS
+and back to zero, against artwork never sheared          PASS
+--- the source geometry after all of that ---
+source anchors identical to a fresh fixture              PASS
+--- how long one evaluation takes ---
+Timed inside Illustrator rather than across the scripting bridge. A round
+trip over COM costs around a tenth of a second, which is more than the
+effect does and would bury it; timing the loop in one call removes it.
+
+fixture                 redraws  with the effect   per evaluation
+plainRect               3126 ms          6631 ms         66,31 ms
+bezier                  3135 ms          6494 ms         64,94 ms
+multilineText           3118 ms          6700 ms         67,00 ms
+manyChildren            3116 ms          5174 ms         51,74 ms
+compound                3123 ms          6682 ms         66,82 ms
+
+--- a document with 200 independent Shear effects ---
+build 28959 ms   redraw 36 ms   save 796 ms   reopen 897 ms   200 paths   248245 bytes
+memory after building 2750 MB, after reopening 2787 MB
+all 200 objects survived the round trip                  PASS
+
+11 passed, 0 failed

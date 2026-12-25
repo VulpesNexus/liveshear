@@ -48,19 +48,19 @@ The artwork is sheared about the center of its **geometric** bounds, which is th
 
 ## Requirements
 
-**Illustrator 2026 or 2027**, 64-bit, on Windows. Each has an archive of its own; the two hold the same program, built against each year's SDK. What is claimed here was measured on Windows 11 build 10.0.26200 against [PENDING: the Illustrator 2026 version, and what was measured in which Illustrator 2027 version]. Windows 10 is expected to work and has not been run.
+**Illustrator 2026 or 2027**, 64-bit, on Windows. Each has an archive of its own; the two hold the same program, built against each year's SDK. What is claimed here was measured on Windows 11 build 10.0.26200 against Illustrator 2026 (30.8.3) and Illustrator 2027 (31.0.1), each with its own archive's plugin and the same tests. Windows 10 is expected to work and has not been run.
 
 It does not load in Illustrator 2025. Given its own folder and its own preference there, an earlier build made for 2026 did not load: an older Illustrator needs a build made against its own SDK. No Visual C++ redistributable is needed: the three runtime files the plugin uses are the ones *Illustrator.exe* names itself.
 
 ## Limits
 
-Windows only; the shear angle stops at ±89°; the reference point is always the center; brushed artwork and stroked text cannot match the destructive command, and no live effect can; display scaling above 100% was tested outside Illustrator only, and GPU preview not at all, because no machine here could show either in Illustrator.
+Windows only; the shear angle stops at ±89°; the reference point is always the center; brushed artwork and stroked text cannot match the destructive command, and no live effect can; the dialog has been seen on a display scaled above 100% outside Illustrator only; and GPU preview was not compared with CPU preview.
 
 [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md) has the full list, with what each one is and whether there is a way around it. [docs/SUPPORT_MATRIX.md](docs/SUPPORT_MATRIX.md) says which kinds of artwork are verified, which cannot match the native command, and which are untested.
 
 ## Documentation
 
-Every claim above comes from a probe that drives a real Illustrator over COM; there is no mock. The current run is **[PENDING: the number of checks and failures for each edition]**, against the exact binaries in the release.
+Every claim above comes from a probe that drives a real Illustrator over COM; there is no mock. The current run is **364 checks for Illustrator 2026 and 361 for Illustrator 2027, none failed**, against the exact binaries in the release. It was run by script; nobody tried this version by hand. [docs/RELEASE_TEST_MATRIX_2027.md](docs/RELEASE_TEST_MATRIX_2027.md) has the results for 2027.
 
 - [docs/BEHAVIOR.md](docs/BEHAVIOR.md) — where the shear anchors, and how it stacks
 - [docs/RELEASE_TEST_MATRIX.md](docs/RELEASE_TEST_MATRIX.md) — every check and its result, generated from the raw output

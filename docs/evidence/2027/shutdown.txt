@@ -1,0 +1,14 @@
+Live Shear -- application shutdown
+Run at 2026-12-25 16:10:48
+
+no documents open                                PASS
+    quit in 1,6 s
+one document with a Shear effect                 PASS
+    quit in 2,0 s
+three documents, two with effects                PASS
+    quit in 5,6 s
+    driver: opened the dialog and canceled it
+after the dialog has been opened                 PASS
+    quit in 3,3 s
+
+4 passed, 0 failed
