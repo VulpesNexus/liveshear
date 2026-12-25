@@ -92,6 +92,7 @@ Note ''
 
 $proc = Get-AiProcess
 $hwnd = $proc.MainWindowHandle
+if ($hwnd -eq [IntPtr]::Zero) { throw 'Illustrator shows no window to take a picture of.' }
 $shell = New-Object -ComObject WScript.Shell
 # With LIVESHEAR_QUIET set to 1, the foreground and the keyboard stay with
 # whoever has them.
@@ -110,8 +111,8 @@ Note ("window title: {0}" -f (Get-Title))
 Note ("captured {0}" -f (Join-Path $ImageFolder 'preview-a.png'))
 
 # Does the capture see the canvas at all? Move the artwork and look again.
-# Illustrator 31.0.1 can take more than a second to show the move, so the
-# picture gets ten.
+# The window can take a moment to show the move, so the picture gets ten
+# seconds.
 Js 'LS.target.translate(0, -120); app.redraw();' | Out-Null
 $movedDiff = 0
 for ($look = 1; $look -le 10 -and $movedDiff -le 0.0005; $look++) {

@@ -275,6 +275,10 @@ function Start-Ai {
         if ($id -le 0) { throw ('Illustrator could not be started: Win32 error {0}.' -f (-$id)) }
     }
     if (-not (Wait-AiReady)) { throw 'Illustrator started but never became ready to run a script.' }
+    # A script can run seconds before the window is there, and a probe that
+    # looks for the window by then finds none to measure.
+    $deadline = (Get-Date).AddSeconds(60)
+    while (-not (Get-AiProcess | Where-Object { $_.MainWindowHandle -ne [IntPtr]::Zero }) -and (Get-Date) -lt $deadline) { Start-Sleep -Milliseconds 500 }
     'Illustrator running.'
 }
 
